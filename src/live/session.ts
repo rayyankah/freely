@@ -50,6 +50,25 @@ export class LiveSession {
       this.dispatch.state('ready');
       return;
     }
+    // A call without hands-free start can take another video at once: swap the camera or the
+    // sample in, instead of waiting for a new connection.
+    const swap = this.call?.isReady() && !this.call.handsFree && !opts.handsFree;
+    if (swap) {
+      opts.onStep?.(mode === 'camera' ? 'Starting your camera…' : 'Loading the signed sample…');
+      const source = mode === 'camera' ? await cameraSource() : await sampleSource(opts.sampleFile ?? '');
+      try {
+        await this.call!.replaceVideo(source.track);
+        this.source?.stop();
+        this.source = source;
+        this.mode = mode;
+        this.sampleFile = opts.sampleFile ?? '';
+        this.call!.transcript.reset();
+        this.dispatch.state('ready');
+        return;
+      } catch {
+        source.stop();
+      }
+    }
     await this.close();
     opts.onStep?.(mode === 'camera' ? 'Starting your camera…' : 'Loading the signed sample…');
     const source = mode === 'camera' ? await cameraSource() : await sampleSource(opts.sampleFile ?? '');

@@ -322,7 +322,7 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
           const value = q.kind === 'choice' ? (typeof d?.choice === 'number' ? q.choices?.[d.choice] : null) : d?.confirmed ? d.text : null;
           return h(
             'li',
-            null,
+            { class: 'with-action' },
             h('div', { class: 'q' }, `${i + 1}. ${q.text}`),
             h('div', null, value ?? (q.optional ? h('span', { class: 'muted' }, 'Not answered (optional)') : h('span', { class: 'muted' }, 'Not answered yet'))),
             h('button', { type: 'button', class: 'quiet small', onclick: () => go({ kind: 'question', index: i }) }, value ? 'Change' : 'Answer'),

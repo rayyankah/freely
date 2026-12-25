@@ -29,6 +29,7 @@ export class LiveCall {
   readonly transcript = new Transcript();
   remote: MediaStream | null = null;
   private pc: RTCPeerConnection | null = null;
+  private videoTx: RTCRtpTransceiver | null = null;
   private dc: RTCDataChannel | null = null;
   private callUrl: URL | null = null;
   private secret: string;
@@ -68,7 +69,7 @@ export class LiveCall {
     // Sign-Speak reads audio from the first media section and video from the second, so an
     // empty audio section comes first. No microphone is ever opened.
     pc.addTransceiver('audio', { direction: 'sendrecv' });
-    pc.addTransceiver(this.video, { direction: 'sendrecv', streams: [new MediaStream([this.video])] });
+    this.videoTx = pc.addTransceiver(this.video, { direction: 'sendrecv', streams: [new MediaStream([this.video])] });
     pc.ontrack = (e) => {
       if (e.track.kind === 'video') this.remote = e.streams[0] ?? new MediaStream([e.track]);
     };
@@ -212,6 +213,13 @@ export class LiveCall {
 
   isReady(): boolean {
     return this.admitted && !this.closed;
+  }
+
+  /** Swaps the video going into the call (camera or a signed sample) without opening a new call. */
+  async replaceVideo(track: MediaStreamTrack): Promise<void> {
+    if (!this.videoTx) throw new Error('The call has no video to replace.');
+    await this.videoTx.sender.replaceTrack(track);
+    this.video = track;
   }
 
   startSigning(): void {
