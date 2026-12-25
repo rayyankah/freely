@@ -153,6 +153,7 @@ export async function resultsPage(root: HTMLElement, params: Record<string, stri
 
 function ownerTools(survey: PublicSurvey & { count?: number }, key: string): HTMLElement {
   const link = `${location.origin}/s/${survey.id}`;
+  const privateLink = `${location.origin}/s/${survey.id}/results#key=${key}`;
   const qr = qrcode(0, 'M');
   qr.addData(link);
   qr.make();
@@ -163,9 +164,15 @@ function ownerTools(survey: PublicSurvey & { count?: number }, key: string): HTM
   replyText.value = survey.reply?.text ?? '';
   const status = h('span', { class: 'badge' }, survey.status === 'open' ? 'Open for answers' : 'Closed');
 
+  const copy = (text: string, what: string) => () =>
+    void navigator.clipboard
+      ?.writeText(text)
+      .then(() => replace(msg, h('p', { class: 'small' }, `${what} copied.`)))
+      .catch(() => replace(msg, h('p', { class: 'small' }, 'Select the link and copy it by hand.')));
+
   return h(
     'section',
-    { class: 'section' },
+    { class: 'section wide' },
     h('h2', null, 'Run this survey'),
     h(
       'div',
@@ -174,9 +181,11 @@ function ownerTools(survey: PublicSurvey & { count?: number }, key: string): HTM
         'div',
         { class: 'links-box' },
         h('label', { class: 'field', for: 'share' }, 'Link for respondents'),
-        h('div', { class: 'copyrow' }, h('input', { type: 'text', id: 'share', value: link, readonly: true }), h('button', { type: 'button', class: 'secondary small', onclick: () => void navigator.clipboard?.writeText(link).then(() => replace(msg, h('p', { class: 'small' }, 'Link copied.'))) }, 'Copy')),
+        h('div', { class: 'copyrow' }, h('input', { type: 'text', id: 'share', value: link, readonly: true }), h('button', { type: 'button', class: 'secondary small', onclick: copy(link, 'The link') }, 'Copy')),
         qrBox,
-        h('p', { class: 'small muted' }, 'Keep the page you are on private. Its link is the only way to see the results.'),
+        h('label', { class: 'field', for: 'owner-link' }, 'Your private link to these results'),
+        h('div', { class: 'copyrow' }, h('input', { type: 'text', id: 'owner-link', value: privateLink, readonly: true }), h('button', { type: 'button', class: 'secondary small', onclick: copy(privateLink, 'Your private link') }, 'Copy')),
+        h('p', { class: 'small muted' }, 'Save it somewhere safe. It is the only way to open these results from another browser, and anyone who has it can read them.'),
         msg,
       ),
       h(

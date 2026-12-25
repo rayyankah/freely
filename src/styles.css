@@ -669,9 +669,16 @@ label.field {
   height: 150px;
 }
 
-.links-box {
-  display: grid;
-  gap: 14px;
+.links-box .field:first-child {
+  margin-top: 0;
+}
+
+.links-box .qr {
+  margin: 12px 0;
+}
+
+.section.wide {
+  max-width: none;
 }
 
 .copyrow {
