@@ -1,0 +1,32 @@
+{
+  "name": "freely",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Anonymous surveys Deaf people can answer in ASL. The organisation gets the words, never the face.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "vite build && tsx server/local.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check:key": "tsx scripts/check-key.ts",
+    "samples": "tsx scripts/make-samples.ts",
+    "readback": "tsx scripts/readback-test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "qrcode-generator": "^2.0.4"
+  }
+}
