@@ -4,6 +4,7 @@
 //   npm run samples -- --force makes all of them again
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { signedText } from '../shared/rules.js';
 import { SAMPLE, SAMPLE_ANSWERS } from '../shared/sample.js';
 import { AVATAR, AVATAR_MODEL } from '../server/signspeak.js';
 import { generateToFile } from './lib.js';
@@ -16,14 +17,14 @@ const manifest: Record<string, unknown> = existsSync(manifestPath) ? JSON.parse(
 
 const jobs: { file: string; text: string }[] = [];
 if (SAMPLE.welcome?.file) jobs.push({ file: SAMPLE.welcome.file, text: SAMPLE.intro });
-for (const q of SAMPLE.questions) if (q.asl?.file) jobs.push({ file: q.asl.file, text: q.text });
+for (const q of SAMPLE.questions) if (q.asl?.file) jobs.push({ file: q.asl.file, text: signedText(q) });
 for (const a of Object.values(SAMPLE_ANSWERS)) jobs.push({ file: a.file, text: a.text });
 
-for (const job of jobs) {
+async function make(job: { file: string; text: string }): Promise<void> {
   const path = join(dir, job.file);
   if (existsSync(path) && !force) {
     console.log('kept', job.file);
-    continue;
+    return;
   }
   const t0 = Date.now();
   const { generation, bytes } = await generateToFile(job.text);
@@ -41,4 +42,10 @@ for (const job of jobs) {
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
   console.log('made', job.file, `${Math.round(bytes.length / 1024)} KB`, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
+// The first clip goes alone, so that a missing credit or a wrong key stops everything at once. Then three at a time.
+await make(jobs[0]);
+const rest = jobs.slice(1);
+await Promise.all([0, 1, 2].map(async () => {
+  for (let job = rest.shift(); job; job = rest.shift()) await make(job);
+}));
 console.log('All sample clips are in public/asl/.');

@@ -1,4 +1,4 @@
-import type { Answer } from '../shared/types.js';
+import type { Answer, Reply } from '../shared/types.js';
 
 /** A draft answer, kept only in this tab until it is sent. */
 export interface Draft {
@@ -40,6 +40,12 @@ export const passcode = {
   set: (v: string) => sessionStorage.setItem('freely:passcode', v),
 };
 
+/** Whether the person has read, in this tab, who gets their video. Asked before the camera is first used. */
+export const cameraNotice = {
+  seen: () => sessionStorage.getItem('freely:camera') === 'agreed',
+  accept: () => sessionStorage.setItem('freely:camera', 'agreed'),
+};
+
 /** Answers this browser sent to the sample survey, so its results page can include them. */
 export const sampleSent = {
   get: () => read<Answer[][]>(localStorage, 'freely:sample-sent', []),
@@ -52,6 +58,19 @@ export interface MadeSurvey {
   title: string;
   ownerKey: string;
 }
+
+/** The reply a visitor writes as the sample's library. It stays in this browser. */
+export const sampleReply = {
+  get: () => read<Reply | null>(localStorage, 'freely:sample-reply', null),
+  set: (reply: Reply) => write(localStorage, 'freely:sample-reply', reply),
+};
+
+/** A half-written survey, so a reload does not lose it. */
+export const newSurvey = {
+  get: <T>(fallback: T) => read<T>(sessionStorage, 'freely:new', fallback),
+  set: (value: unknown) => write(sessionStorage, 'freely:new', value),
+  clear: () => sessionStorage.removeItem('freely:new'),
+};
 
 /** Surveys made in this browser, with their owner keys. The keys never leave this browser except to open results. */
 export const mine = {

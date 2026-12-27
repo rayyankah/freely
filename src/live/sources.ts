@@ -60,7 +60,7 @@ export async function sampleSource(src: string): Promise<SampleSource> {
   let running = true;
   const draw = () => {
     if (!running) return;
-    ctx.fillStyle = '#EEEAE2';
+    ctx.fillStyle = '#1B2A6B';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const vw = video.videoWidth || 640;
     const vh = video.videoHeight || 480;

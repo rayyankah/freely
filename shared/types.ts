@@ -28,7 +28,7 @@ export interface PublicSurvey {
   org: string;
   intro: string;
   questions: Question[];
-  /** Results stay hidden until at least this many people have answered. */
+  /** Nothing can be read until the survey is closed and at least this many people have answered. */
   threshold: number;
   status: 'open' | 'closed';
   /** The built-in sample. Its organisation and its seeded answers are made up. */
@@ -61,7 +61,7 @@ export interface QuestionResult {
 }
 
 export type Results =
-  | { locked: true; count: number; threshold: number }
+  | { locked: true; count: number; threshold: number; open: boolean }
   | { locked: false; count: number; threshold: number; questions: QuestionResult[] };
 
 export interface NewSurveyInput {

@@ -38,7 +38,7 @@ export const api = {
   health: () => req<{ ok: boolean; signSpeak: boolean; store: string; model: string; passcode: boolean }>('GET', 'health'),
   survey: (id: string) => req<PublicSurvey>('GET', `surveys/${encodeURIComponent(id)}`),
   create: (input: NewSurveyInput) => req<{ survey: PublicSurvey; ownerKey: string }>('POST', 'surveys', input),
-  respond: (id: string, answers: Answer[]) => req<{ stored: Answer[]; kept: boolean }>('POST', `surveys/${encodeURIComponent(id)}/responses`, { answers }),
+  respond: (id: string, answers: Answer[]) => req<{ stored: Answer[]; kept: boolean; count?: number }>('POST', `surveys/${encodeURIComponent(id)}/responses`, { answers }),
   results: (id: string, key?: string) => req<Results & { madeUp?: boolean }>('GET', `surveys/${encodeURIComponent(id)}/results`, undefined, key),
   owner: (id: string, key: string) => req<PublicSurvey & { count: number }>('GET', `surveys/${encodeURIComponent(id)}/owner`, undefined, key),
   close: (id: string, key: string, open = false) => req<PublicSurvey>('POST', `surveys/${encodeURIComponent(id)}/close`, { open }, key),

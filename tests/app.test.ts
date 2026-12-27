@@ -44,6 +44,16 @@ async function makeSurvey(threshold = 3) {
 }
 
 describe('surveys over the API', () => {
+  it('takes answers from a whole office that shares one internet address', async () => {
+    const { survey } = await makeSurvey(3);
+    const statuses = new Set<number>();
+    for (let i = 0; i < 120; i++) {
+      const r = await req('POST', `/api/surveys/${survey.id}/responses`, { answers: [{ questionId: 'q1', text: `answer ${i}` }, { questionId: 'q2', choice: 0 }] }, { 'x-real-ip': '203.0.113.7' });
+      statuses.add(r.status);
+    }
+    expect([...statuses]).toEqual([201]);
+  });
+
   it('never returns the owner key hash in the public survey', async () => {
     const { survey } = await makeSurvey();
     const res = await req('GET', `/api/surveys/${survey.id}`);
@@ -52,7 +62,7 @@ describe('surveys over the API', () => {
     expect(text).not.toContain('ownerHash');
   });
 
-  it('keeps results locked below the threshold and opens them with the owner key only', async () => {
+  it('keeps results locked until the survey is closed, and opens them with the owner key only', async () => {
     const { survey, ownerKey } = await makeSurvey(3);
     for (let i = 0; i < 2; i++) {
       const r = await req('POST', `/api/surveys/${survey.id}/responses`, { answers: [{ questionId: 'q1', text: `hard ${i}` }, { questionId: 'q2', choice: 0 }] });
@@ -61,11 +71,58 @@ describe('surveys over the API', () => {
     expect((await req('GET', `/api/surveys/${survey.id}/results`)).status).toBe(403);
     expect((await req('GET', `/api/surveys/${survey.id}/results`, undefined, { 'x-owner-key': 'wrong' })).status).toBe(403);
     const locked = await (await req('GET', `/api/surveys/${survey.id}/results`, undefined, { 'x-owner-key': ownerKey })).json();
-    expect(locked).toEqual({ locked: true, count: 2, threshold: 3 });
+    expect(locked).toEqual({ locked: true, count: 2, threshold: 3, open: true });
     await req('POST', `/api/surveys/${survey.id}/responses`, { answers: [{ questionId: 'q1', text: 'hard 2' }, { questionId: 'q2', choice: 1 }] });
+    const enough = await (await req('GET', `/api/surveys/${survey.id}/results`, undefined, { 'x-owner-key': ownerKey })).json();
+    expect(enough).toEqual({ locked: true, count: 3, threshold: 3, open: true });
+    await req('POST', `/api/surveys/${survey.id}/close`, {}, { 'x-owner-key': ownerKey });
     const open = await (await req('GET', `/api/surveys/${survey.id}/results`, undefined, { 'x-owner-key': ownerKey })).json();
     expect(open.locked).toBe(false);
     expect(open.questions[0].answers.sort()).toEqual(['hard 0', 'hard 1', 'hard 2']);
+  });
+
+  it('never lets the organisation compare the answers before and after one person', async () => {
+    const { survey, ownerKey } = await makeSurvey(3);
+    const owner = { 'x-owner-key': ownerKey };
+    const answer = (text: string) => req('POST', `/api/surveys/${survey.id}/responses`, { answers: [{ questionId: 'q1', text }, { questionId: 'q2', choice: 0 }] });
+    const results = async () => (await req('GET', `/api/surveys/${survey.id}/results`, undefined, owner)).text();
+    // Closed too early: nothing was seen, so it may go on.
+    await answer('one');
+    await req('POST', `/api/surveys/${survey.id}/close`, {}, owner);
+    expect(await results()).not.toContain('one');
+    expect((await req('POST', `/api/surveys/${survey.id}/close`, { open: true }, owner)).status).toBe(200);
+    for (const t of ['two', 'three', 'four']) expect(await results(), await (await answer(t)).text()).not.toMatch(/one|two|three|four/);
+    // Closed with enough answers: they can be read, and nobody can be added to them.
+    await req('POST', `/api/surveys/${survey.id}/close`, {}, owner);
+    const read = await results();
+    expect(read).toContain('four');
+    expect((await req('POST', `/api/surveys/${survey.id}/close`, { open: true }, owner)).status).toBe(409);
+    expect((await answer('five')).status).toBe(400);
+    expect(JSON.parse(await results()).count).toBe(4);
+  });
+
+  it('leaves out an answer that arrives at the moment of closing, and says so', async () => {
+    const store = new MemoryStore();
+    setStoreForTests(store);
+    const { survey, ownerKey } = await makeSurvey(3);
+    const owner = { 'x-owner-key': ownerKey };
+    const answer = (text: string) => req('POST', `/api/surveys/${survey.id}/responses`, { answers: [{ questionId: 'q1', text }, { questionId: 'q2', choice: 0 }] });
+    for (const t of ['a1', 'a2', 'a3']) await answer(t);
+    const push = store.rpush.bind(store);
+    store.rpush = async (k, v) => {
+      if (k.startsWith('responses:')) await req('POST', `/api/surveys/${survey.id}/close`, {}, owner);
+      return push(k, v);
+    };
+    expect((await answer('late')).status).toBe(409);
+    const res = await (await req('GET', `/api/surveys/${survey.id}/results`, undefined, owner)).json();
+    expect(res.count).toBe(3);
+    expect(JSON.stringify(res)).not.toContain('late');
+  });
+
+  it('tells the person how many people have answered', async () => {
+    const { survey } = await makeSurvey(3);
+    const r = await req('POST', `/api/surveys/${survey.id}/responses`, { answers: [{ questionId: 'q1', text: 'x' }, { questionId: 'q2', choice: 0 }] });
+    expect((await r.json()).count).toBe(1);
   });
 
   it('stores no fields beyond the words and choices, whatever the browser sends', async () => {

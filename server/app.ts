@@ -1,4 +1,5 @@
 import type { NewSurveyInput } from '../shared/types.js';
+import { signedText } from '../shared/rules.js';
 import { env } from './env.js';
 import { fail, HttpError, json, readJson } from './http.js';
 import { perDay, perVisitor } from './limits.js';
@@ -53,14 +54,15 @@ async function handle(request: Request): Promise<Response> {
 
   if (a === 'surveys') {
     if (!b && method === 'POST') {
-      perVisitor(request, 'create', 6, 3600);
+      perVisitor(request, 'create', 40, 3600);
       const input = await readJson<NewSurveyInput>(request);
       const made = await createSurvey(store, input);
       return json(made, 201);
     }
     if (b && !c && method === 'GET') return json(publicView(await loadSurvey(store, b)));
     if (b && c === 'responses' && method === 'POST') {
-      perVisitor(request, 'respond', 30, 3600);
+      // A whole office can share one address, so this only stops floods.
+      perVisitor(request, 'respond', 500, 3600);
       const body = await readJson<{ answers?: unknown }>(request);
       return json(await addResponse(store, b, body.answers), 201);
     }
@@ -89,8 +91,13 @@ async function handle(request: Request): Promise<Response> {
       for (const q of s.questions) {
         if (q.asl?.generationId || q.asl?.file) continue;
         await perDay(store, 'signs', 150);
-        const g = await createGeneration(q.text, `${b}-${q.id}`);
+        const g = await createGeneration(signedText(q), `${b}-${q.id}`);
         survey = await setQuestionAsl(store, b, ownerKeyOf(request), q.id, g.id);
+      }
+      if (!s.welcome) {
+        await perDay(store, 'signs', 150);
+        const g = await createGeneration(`${s.org} asks for your answers. ${s.intro} ${s.org} gets your words and never your video.`.replace(/\s+/g, ' '), `${b}-welcome`);
+        survey = await setQuestionAsl(store, b, ownerKeyOf(request), 'welcome', g.id);
       }
       return json(publicView(survey));
     }

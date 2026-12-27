@@ -11,7 +11,7 @@ export const SAMPLE: PublicSurvey = {
   title: 'Staff survey 2027',
   org: 'Alder Street Library',
   intro:
-    'This survey is anonymous. You can answer in ASL or in English. Nobody at the library will see your face. You will check every answer before it is sent.',
+    'This survey is anonymous. You can answer in ASL or in English, and you check every answer before it is sent.',
   threshold: 5,
   status: 'open',
   sample: true,

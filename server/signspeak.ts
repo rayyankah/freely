@@ -8,7 +8,8 @@ export const LIVE_MODEL = 'iris.5.view';
 export const INTERIM_MODEL = 'iris.5.glimpse';
 export const AVATAR_MODEL = 'slg.3.md';
 export const AVATAR = 'v2-subject-2';
-export const AVATAR_BACKDROP = '#EEEAE2';
+/** The same dark blue as the page's video tiles, so the avatar has no visible edge. */
+export const AVATAR_BACKDROP = '#1B2A6B';
 
 export class SignSpeakError extends Error {
   constructor(
@@ -95,7 +96,8 @@ export function liveSessionConfig(o: LiveOptions) {
   if (o.handsFree) slr.sign_activity_detection = { enabled: true, autotrigger: true };
   const session: Record<string, unknown> = { modalities: o.readBack ? ['slr', 'slg'] : ['slr'], slr };
   if (o.readBack) {
-    session.slg = { model: AVATAR_MODEL, avatar: AVATAR, background: 'solid', background_color: AVATAR_BACKDROP, size: '480p', fps: 20 };
+    // Discourse management may shorten what the avatar signs. Here the person is checking their own words, so nothing may be left out.
+    session.slg = { model: AVATAR_MODEL, avatar: AVATAR, background: 'solid', background_color: AVATAR_BACKDROP, size: '480p', fps: 20, discourse_management: false };
   }
   const beta = [o.continuous ? 'slr-continuous' : '', o.handsFree ? 'sign-activity-detection' : ''].filter(Boolean).join(', ');
   return { body: { expires_after_seconds: 120, session, metadata: { survey: o.surveyId.slice(0, 40) } }, beta };

@@ -1,59 +1,56 @@
 # Freely
 
-**Anonymous surveys Deaf people can answer in ASL.** Freely reads each signed answer and turns it into words. The person checks the words. The organisation that runs the survey gets only the words, never the video.
+Freely is a survey tool for the [IRIS 5 Hackathon](https://www.sign-speak.com/hackathon). You can answer in American Sign Language (ASL), and the people who run the survey get your words and never see your face.
 
-Built for the [IRIS 5 Hackathon](https://www.sign-speak.com/hackathon) on Sign-Speak's API.
+## Why I made it
 
-## Why
+In early 2026, the government of British Columbia ran an online survey about language services for deaf children. To answer it in ASL, you had to [book a video call](https://engage.gov.bc.ca/deafandhardofhearing/online-survey-asl-version/) with an interpreter and an official, who recorded it for up to 45 minutes. The same page asked people not to include anything that could identify them.
 
-In ASL the face carries grammar, so a signed answer cannot be blurred. That is why answering a survey in ASL usually means showing your face to the people who run it. We looked at five public surveys from Deaf-serving government bodies that offer an ASL answer: all five take it on camera, in front of staff, and four of them promise anonymity, or ask for no identifying details, on the same page ([docs/survey-audit.md](docs/survey-audit.md)).
+A signed answer can't be made anonymous by blurring it, because in ASL [the face is part of the grammar](https://par.nsf.gov/servlets/purl/10381432). So you either show your face to the people asking, or you write in English, which is a second language for many Deaf people.
+
+I wanted to know whether British Columbia was unusual, so I looked at four public surveys from government bodies in Illinois, Minnesota and British Columbia that offer an ASL answer. In all four, the staff see the face of the person answering. Three of them promised anonymity, or asked people not to identify themselves, on the same page. The pages and what they say are in [docs/survey-audit.md](docs/survey-audit.md).
 
 ## What it does
 
-**For the person answering**
+If you are answering a survey:
 
-1. Open the survey link and see the promise, signed and written.
-2. Watch each question, signed by Sign-Speak's avatar.
-3. Sign the answer to the camera. The words appear and lock in while you sign.
-4. Check exactly what the organisation will get. Fix a word, sign again, or have the avatar sign the words back to you.
-5. Send, and get a receipt that shows what was kept and what was not.
-6. Come back later to the same link to see the organisation's reply.
+1. You see each question and its choices in English, and signed by Sign-Speak's avatar.
+2. You sign your answer to the camera, and the words appear while you sign. You can also type.
+3. You check the words. You can change them, sign again, or watch the avatar sign them back to you.
+4. You see everything the organisation will get. Freely marks the words that could tell them who you are, such as "my interpreter" or a name, and you decide whether to change them.
+5. You send it, and you see how many people have answered so far.
+6. If the organisation replies, the reply appears on the same link.
 
-**For the organisation**
+If you run the survey, you start from a ready-made set of questions or write your own, and the avatar signs them. You send out a link, a message or a poster with a QR code. When enough people have answered, you close the survey, and only then can you read the answers. The avatar can sign any of them for you, you can download them, and you can reply to everyone.
 
-1. Write the questions.
-2. Have the avatar sign each one.
-3. Share the link or the QR code.
-4. Read the answers, which stay hidden until enough people have answered.
-5. Watch any answer signed by the avatar, or download a CSV.
-6. Post one reply that everyone can watch in ASL.
+## How it protects the person answering
 
-## The rules Freely keeps
+- Freely doesn't save the video, and the video never passes through its server.
+- The organisation has no way to get a video.
+- Nobody can read any answers while the survey is open. If the organisation could look before and after you answer, it would know which words are yours. After it closes the survey, nobody can add an answer, and the survey can't be opened again.
+- Even then, at least five people must have answered. The person who makes the survey can choose a number from 3 to 20. A question that fewer people answered stays hidden.
+- Words that could point to you are marked before you send. The rules for this are in [shared/clues.ts](shared/clues.ts). They run in your browser and use no AI.
+- The answers come in random order, without dates or times.
+- The organisation isn't told which answers were signed. A team may have only one Deaf person.
 
-- No video is kept. Freely never saves it, and the video never touches Freely's server.
-- There is no way for anyone, including the organisation, to get a video.
-- Results stay hidden until at least five people have answered (the owner can choose 3 to 20). A question that fewer people answered stays hidden too.
-- Answers are shown in random order, with no dates or times.
-- Nothing records whether an answer was signed or typed. In a team with one Deaf person, that alone would name them.
-- The person who answered has the last word on every answer.
+The video does go to Sign-Speak, because its software does the reading. Sign-Speak's terms let it use what it receives to improve that software, and Freely says so and asks you to agree before the camera goes on.
 
 ## How it uses Sign-Speak
 
-| Step | Endpoint | Why |
+| When | Endpoint | What it does |
 |---|---|---|
-| Questions, the promise and the reply, signed | `POST /v1/sign/generations` (`slg.3.md`, avatar `v2-subject-2`) | Signed versions without filming anyone |
-| Live reading of the answer | `POST /v1/realtime/client_secrets`, then WebRTC to `POST /v1/realtime/calls` | Video goes from the browser straight to Sign-Speak; the server only mints a short-lived secret |
-| Words while signing | `slr.model: iris.5.view`, `slr.interim.model: iris.5.glimpse`, `slr.continuous: true` | Phrases lock in as they settle, so the person sees the words form |
-| Hands-free start and stop (optional) | `slr.sign_activity_detection` | Starts when the person signs toward the camera |
-| The avatar signs the words back, in the same call | `slg` modality, `slg.render` | The signer checks the meaning in ASL, not only in English |
-| Corrections | `POST /v1/feedback` | When the signer fixes a word, Sign-Speak gets the corrected words (never the video) |
-| An answer signed for staff who prefer ASL | `POST /v1/sign/generations`, `GET /v1/sign/generations/{id}` | Staff can watch every answer in ASL, signed by a face that belongs to nobody |
+| You sign an answer | `POST /v1/realtime/client_secrets`, then WebRTC to `POST /v1/realtime/calls` | The browser sends the video straight to Sign-Speak. The server only asks for a secret that works for one call |
+| The words appear | `iris.5.view` with `iris.5.glimpse` for the first words, and `slr.continuous` | Each phrase is locked when the reading is sure of it |
+| You sign without pressing buttons (optional) | `slr.sign_activity_detection` | The reading starts when you sign toward the camera |
+| The avatar signs your words back | `slg.render` in the same call | You can check the meaning in ASL |
+| You correct a word | `POST /v1/feedback` | Sign-Speak gets the corrected words |
+| Questions with their choices, replies and answers are signed | `POST /v1/sign/generations` with `slg.3.md` | Nobody has to be filmed |
 
-The secret key stays on the server. The browser only ever holds a client secret for one call.
+The rules about anonymity are ordinary code in [shared/rules.ts](shared/rules.ts), with tests in [tests/rules.test.ts](tests/rules.test.ts). [tests/app.test.ts](tests/app.test.ts) tries to read the answers before and after one person sends theirs, and to slip in an answer while the survey is closing.
 
-## Run it yourself
+## Run it
 
-Needs Node 20 or newer and a Sign-Speak secret key.
+You need Node 20 or newer and a Sign-Speak secret key.
 
 ```
 npm install
@@ -61,23 +58,19 @@ copy env.example .env.local     (then put your key in it)
 npm start                       builds the site and serves it at http://localhost:5180
 ```
 
-Without Upstash settings, data goes to `.data/store.json`. On Vercel, add an Upstash Redis store from the Storage tab and set `SIGN_SPEAK_API_KEY`.
+Without a key you can still type answers, make surveys and read results. Data goes to `.data/store.json`, or to Upstash Redis if its settings are there.
 
-Other commands: `npm test` (unit tests, no network), `npm run typecheck`, `npm run check:key`, `npm run samples` (makes the sample's signed clips), `npm run readback` (the measurement below).
-
-## Measurements
-
-- `results/readback-iris.5.view.md`: 20 survey answers, signed by the avatar and read by IRIS 5, with the key words written down before the run. It shows what survives the trip from signing to words. It does not show how IRIS reads Deaf signers.
-- `docs/survey-audit.md`: the five public surveys.
+`npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` walks through the whole job in a browser and checks what each screen does. `npm run readback` has the avatar sign 20 answers, reads them with IRIS 5, and counts which key words come through.
 
 ## Limits
 
-- ASL only, because that is what IRIS 5 reads.
-- The reading can be wrong, which is why the person checks every answer.
-- The words themselves can give a person away, as in any survey.
-- Tested so far with Sign-Speak's avatar as the signer, not with Deaf signers.
-- Sign-Speak's terms let it use what it receives to improve its services. Freely says so before the camera starts.
+- It reads ASL only, because that is what IRIS 5 reads.
+- The reading makes mistakes, so the person who signed checks every answer.
+- What you say can still give you away, as in any survey. Freely marks words with simple rules, so it misses some.
+- An organisation could send in answers of its own until there are enough to read, and then it would know which ones are real. Freely can't tell.
+- Whoever runs the server could read the stored answers. They have no names, dates or devices in them.
+- I tested it with Sign-Speak's avatar as the signer. No Deaf signer has tested it yet, so I don't know how well it reads real answers.
 
 ## Licence
 
-MIT. The signed sample clips in `public/asl/` were made with Sign-Speak's avatar (see `public/asl/manifest.json`); Sign-Speak's terms apply to them.
+MIT. The signed clips in `public/asl/` are made with Sign-Speak's avatar, and Sign-Speak's terms apply to them.

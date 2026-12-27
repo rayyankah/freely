@@ -1,0 +1,156 @@
+// Walks through the whole job by typing and checks what the screens do, not only that they appear.
+//   node tools/flow-check.mjs [base-url]
+import { open } from './cdp.mjs';
+
+const base = process.argv[2] ?? 'http://localhost:5180';
+const b = await open({ w: 390, h: 780, port: 9490, mobile: true });
+let failed = 0;
+const check = (name, got, want) => {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (!ok) failed++;
+  console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
+};
+const click = (text) => b.js(`const x=[...document.querySelectorAll('main button,main a')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(text)})); if(!x) throw new Error('no button: '+${JSON.stringify(text)}+' on '+document.querySelector('main').innerText.slice(0,200)); x.click(); return true`).then(() => b.wait(250));
+const say = (text) => b.js(`const t=document.querySelector('textarea'); t.value=${JSON.stringify(text)}; t.dispatchEvent(new Event('input',{bubbles:true})); return true`);
+const pick = (n) => b.js(`document.querySelectorAll('input[type=radio]')[${n}].click(); return true`);
+const h1 = () => b.js("return document.querySelector('main h1').textContent");
+const text = () => b.js("return document.querySelector('main').innerText");
+const has = async (t) => (await text()).includes(t);
+const Q = ['How often do you get the information you need from team meetings?', 'What is one thing that makes team meetings hard for you?', 'Do you feel safe giving honest feedback to your manager?'];
+
+// The sample, from the start page
+await b.goto(base + '/', "document.querySelector('main h1')");
+await b.js('localStorage.clear(); sessionStorage.clear(); return true');
+await click('Rarely');
+await b.wait(400);
+check('an answer on the start page opens question 2', await h1(), Q[1]);
+await click('Type in English');
+await click('Use these words');
+check('an empty answer is refused', [await h1(), await has('Write your answer first.')], [Q[1], true]);
+await say('Half written');
+await b.goto(base + '/s/sample#q2', "document.querySelector('main textarea')");
+check('a reload keeps a half-written answer', await b.js("return document.querySelector('textarea').value"), 'Half written');
+await say('People talk over each other.');
+await b.js('window.scrollTo(0, 9999); return true');
+const before = await b.js('return scrollY');
+await click('Use these words');
+check('the next question starts at the top', [before > 0, await h1(), await b.js('return scrollY')], [true, Q[2], 0]);
+await click('Next question');
+check('a question without an answer is not passed', [await h1(), await has('Choose one of the answers first.')], [Q[2], true]);
+await b.js('history.back(); return true');
+await b.wait(300);
+check('the browser Back button goes one question back', [await h1(), await b.js("return document.querySelector('textarea').value")], [Q[1], 'People talk over each other.']);
+await b.goto(base + '/s/sample#check', "document.querySelector('main h1')");
+check('Send is off while answers are missing', [await has('2 questions still need an answer.'), await b.js("return [...document.querySelectorAll('button')].find(x=>x.textContent==='Send my answers').disabled")], [true, true]);
+await b.js(`document.querySelector('[aria-label="Answer question 3"]').click(); return true`);
+await b.wait(250);
+await pick(2);
+await click('Next question');
+check('a question opened from the review returns to it', [await b.js('return location.hash'), await has('One question still needs an answer.')], ['#check', true]);
+await b.js(`document.querySelector('[aria-label="Answer question 4"]').click(); return true`);
+await b.wait(250);
+await click('Type in English');
+await say('Send the agenda early to Maria and the interpreter.');
+await click('Use these words');
+check('words that could name the person are marked, with the reason', await b.js("return [[...document.querySelectorAll('mark')].map(m=>m.textContent), document.querySelectorAll('.why p').length]"), [['Maria', 'interpreter'], 2]);
+await b.js(`document.querySelector('[aria-label="Change question 4"]').click(); return true`);
+await b.wait(250);
+await say('Send the agenda early.');
+await click('Use these words');
+check('the marks go away when the words are changed', [await b.js("return document.querySelectorAll('mark').length"), await has('marked words')], [0, false]);
+await click('Send my answers');
+await b.wait(500);
+check('after typing only, the receipt says nothing about a video', [await h1(), await has('did not keep')], ['Your answers are sent', false]);
+check('the receipt shows the words and how many people have answered', [await b.js("return document.querySelector('.wordtile').textContent"), await has('7 people have answered, and you are one of them.')], ['People talk over each other.', true]);
+await b.js('history.back(); return true');
+await b.wait(300);
+check('Back after sending does not reopen the answers', await b.js("return [...document.querySelectorAll('button')].some(x=>x.textContent==='Send my answers')"), false);
+await b.goto(base + '/s/sample/results', "document.querySelector('main h1')");
+check('the sent answers are in the results', [await has('7 people answered'), await has('Send the agenda early.')], [true, true]);
+await say('We heard you.');
+await click('Post the reply');
+await b.wait(500);
+await click('See it as someone');
+await b.wait(500);
+check('the reply is on the survey link', await has('We heard you.'), true);
+
+// The camera: refused, and allowed but with no key on the server
+const media = (body) => b.js(`navigator.mediaDevices.getUserMedia = async () => { ${body} }; return true`);
+await b.goto(base + '/s/sample#q2', "document.querySelector('main h1')");
+await media("return new Promise(() => {})");
+await click('Answer in ASL');
+check('before the camera goes on, the screen says who gets the video', [await has('Your video goes to Sign-Speak'), await has('train its software')], [true, true]);
+await click('I agree');
+check('there is a way out while the browser asks for the camera', await has('Answer another way'), true);
+await click('Answer another way');
+await media("throw new DOMException('no', 'NotAllowedError')");
+await click('Answer in ASL');
+check('a refused camera is explained', [await has('The camera was not allowed.'), await has('Type instead')], [true, true]);
+await click('Type instead');
+await click('Answer another way');
+const health = await b.js("return (await fetch('/api/health')).json()");
+if (!health.signSpeak) {
+  await media("const c=document.createElement('canvas'); c.getContext('2d'); window.testTrack=c.captureStream(5); return window.testTrack");
+  await click('Answer in ASL');
+  await b.wait(700);
+  console.log('     without a key the screen says:', (await text()).split('\n').slice(4, 9).join(' | '));
+  check('the camera goes off when Sign-Speak cannot be reached', await b.js('return window.testTrack.getTracks()[0].readyState'), 'ended');
+}
+
+// The link for the judges carries the passcode
+await b.goto(base + '/?code=open-sesame', "document.querySelector('main h1')");
+check('the passcode in the link is kept and leaves the address', await b.js("return [sessionStorage.getItem('freely:passcode'), location.search]"), ['open-sesame', '']);
+
+// A survey of one's own, with the owner page open while people answer
+await b.goto(base + '/new', "document.querySelector('main h1')");
+check('a ready-made survey is filled in', await b.js("return document.querySelectorAll('.builder-q').length"), 4);
+await click('A Deaf community');
+check('another one can be chosen', await b.js("return [document.querySelectorAll('.builder-q').length, document.querySelector('#title').value]"), [3, 'Community survey 2027']);
+await b.js("const q=document.querySelector('#qt1'); q.value='What is your name?'; q.dispatchEvent(new Event('input',{bubbles:true})); return true");
+check('a question that asks for a name gets a warning', await has('would no longer be anonymous'), true);
+await click('Staff at work');
+await click('Bring back my questions');
+check('questions of your own come back after a wrong press', await b.js("return document.querySelector('#qt1').value"), 'What is your name?');
+await click('A Deaf community');
+await click('Make the survey');
+check('a survey needs a name for who is asking', await b.js('return location.pathname'), '/new');
+await b.js("const o=document.querySelector('#org'); o.value='Riverside Deaf Services'; o.dispatchEvent(new Event('input',{bubbles:true})); return true");
+await b.goto(base + '/new', "document.querySelector('main h1')");
+check('a reload keeps the half-made survey', await b.js("return document.querySelector('#org').value"), 'Riverside Deaf Services');
+await b.js("const t=document.querySelector('#threshold'); t.value='3'; t.dispatchEvent(new Event('input',{bubbles:true})); return true");
+await click('Make the survey');
+for (let i = 0; i < 40 && !(await b.js('return location.pathname')).startsWith('/s/'); i++) await b.wait(250);
+await b.wait(400);
+const id = (await b.js('return location.pathname')).split('/')[2];
+const send = (n) => b.js(`const r=await fetch('/api/surveys/${id}/responses',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({answers:[{questionId:'q1',choice:0},{questionId:'q2',text:'Private words ${n}'},{questionId:'q3',text:'Something'}]})}); return r.status`);
+await b.shot('tmp/shots/owner-locked-phone.jpg');
+await b.send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 900, deviceScaleFactor: 1, mobile: false });
+await b.wait(200);
+await b.shot('tmp/shots/owner-locked-wide.jpg');
+await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
+check('it starts locked at zero', await has('0 of 3 answers'), true);
+await send(1);
+await send(2);
+await b.wait(6000);
+check('the count goes up by itself, and no answer shows', [await has('2 of 3 answers'), await has('Private words')], [true, false]);
+await send(3);
+await b.wait(6000);
+check('enough answers still show nothing while the survey is open', [await has('3 people have answered'), await has('Private words')], [true, false]);
+await b.shot('tmp/shots/owner-enough-phone.jpg');
+await click('Close the survey and read');
+check('closing asks once more', await has('you cannot open the survey again'), true);
+await click('Yes, close it');
+await b.wait(500);
+check('after closing, the answers can be read', [await has('3 people answered'), await has('Private words 1'), await has('Reply to everyone')], [true, true, true]);
+check('nobody can be added afterwards', [await send(4), (await b.js(`const r=await fetch('/api/surveys/${id}/close',{method:'POST',headers:{'content-type':'application/json','x-owner-key':JSON.parse(localStorage.getItem('freely:mine'))[0].ownerKey},body:'{"open":true}'}); return r.status`))], [400, 409]);
+await say('We will book interpreters earlier.');
+await click('Post the reply');
+await b.wait(500);
+check('there is a message to tell people about the reply', await b.js("return document.querySelector('#tell').value.includes(location.origin)"), true);
+await b.shot('tmp/shots/owner-open-phone.jpg');
+await b.goto(`${base}/s/${id}#q1`, "document.querySelector('main h1')");
+check('a closed survey says so, and shows the reply', [await h1(), await has('We will book interpreters earlier.')], ['This survey is closed', true]);
+if (b.logs.length) (failed++, console.log('console errors:', b.logs.slice(0, 5)));
+await b.close();
+console.log(failed ? `${failed} checks failed` : 'all checks passed');
+process.exit(failed ? 1 : 0);

@@ -25,19 +25,23 @@ export async function aslUrl(ref: AslRef | undefined, onWait?: (seconds: number)
  * A signed clip with the controls signers asked for in ASL survey studies: play again and slower.
  * The written text is always shown next to it, so the clip is never the only way to get the question.
  */
-export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autoplay?: boolean; loop?: boolean } = {}): HTMLElement {
+export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autoplay?: boolean; loop?: boolean; hideMissing?: boolean } = {}): HTMLElement {
   const box = h('div', { class: 'asl' });
   const status = h('p', { class: 'asl-status', role: 'status' }, 'Loading the signed version…');
   box.append(status);
-  if (!ref) {
-    status.textContent = 'There is no signed version of this yet. The text is below.';
+  // Without a clip the box shrinks to one line, so the written text takes the space.
+  const missing = (text: string) => {
+    status.textContent = text;
     box.classList.add('asl-missing');
+    if (opts.hideMissing) box.hidden = true;
+  };
+  if (!ref) {
+    missing('There is no signed version of this yet.');
     return box;
   }
   void aslUrl(ref, (s) => (status.textContent = `The avatar is getting ready to sign this… ${Math.round(s)} s`)).then((url) => {
     if (!url) {
-      status.textContent = 'The signed version is not available right now. The text is below.';
-      box.classList.add('asl-missing');
+      missing('The signed version is not available right now.');
       return;
     }
     const video = h('video', {
@@ -51,8 +55,7 @@ export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autopl
     }) as HTMLVideoElement;
     video.muted = true;
     video.addEventListener('error', () => {
-      status.textContent = 'The signed version could not be played right now. The written text is next to it.';
-      box.classList.add('asl-missing');
+      missing('The signed version is not available right now.');
       video.remove();
       controls.remove();
       box.prepend(status);
@@ -76,6 +79,6 @@ export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autopl
     const controls = h('div', { class: 'asl-controls' }, again, slow);
     status.remove();
     box.append(video, controls);
-  });
+  }).catch(() => missing('The signed version is not available right now.'));
   return box;
 }

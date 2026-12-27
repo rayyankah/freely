@@ -9,6 +9,13 @@ interface Route {
 const routes: Route[] = [];
 let cleanup: (() => void) | void;
 let root: HTMLElement;
+let shownPath = '';
+let samePath: (() => void) | null = null;
+
+/** A view with several steps handles Back and Forward between its own steps, so a live call or a draft is not thrown away. */
+export function onStepChange(fn: (() => void) | null): void {
+  samePath = fn;
+}
 
 export function route(path: string, view: View): void {
   const keys: string[] = [];
@@ -25,7 +32,9 @@ export function navigate(to: string, replaceState = false): void {
 export async function render(): Promise<void> {
   if (typeof cleanup === 'function') cleanup();
   cleanup = undefined;
+  samePath = null;
   const path = location.pathname;
+  shownPath = path;
   for (const r of routes) {
     const m = path.match(r.pattern);
     if (!m) continue;
@@ -40,7 +49,10 @@ export async function render(): Promise<void> {
 
 export function start(el: HTMLElement): void {
   root = el;
-  window.addEventListener('popstate', () => void render());
+  window.addEventListener('popstate', () => {
+    if (samePath && location.pathname === shownPath) samePath();
+    else void render();
+  });
   document.addEventListener('click', (e) => {
     const a = (e.target as Element | null)?.closest?.('a[data-link]') as HTMLAnchorElement | null;
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

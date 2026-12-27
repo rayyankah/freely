@@ -36,6 +36,8 @@ export class LiveCall {
   private admitted = false;
   private closed = false;
   private stoppedAt = 0;
+  private lastWords = 0;
+  private avatarRest = 0;
   private pendingCandidates: (RTCIceCandidate | null)[] = [];
 
   constructor(
@@ -169,6 +171,7 @@ export class LiveCall {
         this.on.words(this.transcript);
         break;
       case 'slr.transcript.done':
+        window.clearTimeout(this.lastWords);
         this.transcript.done(ev as never);
         this.on.words(this.transcript);
         if (this.stoppedAt) {
@@ -186,10 +189,13 @@ export class LiveCall {
         break;
       }
       case 'slg.render.started':
+        window.clearTimeout(this.avatarRest);
         this.on.readBack?.('started');
         break;
       case 'slg.render.done':
-        this.on.readBack?.('done');
+        // The avatar reports each sentence. It has finished when no new sentence starts.
+        window.clearTimeout(this.avatarRest);
+        if (ev.status !== 'canceled') this.avatarRest = window.setTimeout(() => this.on.readBack?.('done'), 1500);
         break;
       case 'error': {
         const e = (ev.error ?? {}) as { code?: string; message?: string };
@@ -231,6 +237,11 @@ export class LiveCall {
     this.stoppedAt = performance.now();
     this.on.state('reading');
     this.send({ type: 'slr.stop' });
+    this.lastWords = window.setTimeout(() => {
+      // Words that were already read are worth keeping: the person checks them anyway.
+      if (!this.transcript.isEmpty()) this.on.state('ready');
+      else this.fail('Sign-Speak did not send the last words. Please try again, or type your answer.', 'no_final');
+    }, 30_000);
   }
 
   /** The avatar signs the words back in the same call, so the signer can check them in ASL. */
@@ -258,6 +269,8 @@ export class LiveCall {
   async hangUp(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
+    window.clearTimeout(this.lastWords);
+    window.clearTimeout(this.avatarRest);
     const url = this.callUrl;
     if (url) await fetch(url, { method: 'DELETE', headers: { authorization: `Bearer ${this.secret}` } }).catch(() => undefined);
     try {

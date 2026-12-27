@@ -20,7 +20,7 @@ export function perVisitor(request: Request, bucket: string, max: number, window
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowSeconds * 1000);
   if (recent.length >= max) {
-    throw new HttpError(429, 'slow_down', 'That was a lot of requests in a short time. Please wait a few minutes and try again.');
+    throw new HttpError(429, 'slow_down', 'That was a lot of requests in a short time. Please wait a while and try again.');
   }
   recent.push(now);
   hits.set(key, recent);

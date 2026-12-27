@@ -54,7 +54,7 @@ export class LiveSession {
     // sample in, instead of waiting for a new connection.
     const swap = this.call?.isReady() && !this.call.handsFree && !opts.handsFree;
     if (swap) {
-      opts.onStep?.(mode === 'camera' ? 'Starting your camera…' : 'Loading the signed sample…');
+      opts.onStep?.(mode === 'camera' ? 'Starting your camera. Your browser may ask you to allow it.' : 'Loading the signed sample…');
       const source = mode === 'camera' ? await cameraSource() : await sampleSource(opts.sampleFile ?? '');
       try {
         await this.call!.replaceVideo(source.track);
@@ -70,7 +70,7 @@ export class LiveSession {
       }
     }
     await this.close();
-    opts.onStep?.(mode === 'camera' ? 'Starting your camera…' : 'Loading the signed sample…');
+    opts.onStep?.(mode === 'camera' ? 'Starting your camera. Your browser may ask you to allow it.' : 'Loading the signed sample…');
     const source = mode === 'camera' ? await cameraSource() : await sampleSource(opts.sampleFile ?? '');
     try {
       opts.onStep?.('Connecting to Sign-Speak…');

@@ -58,6 +58,12 @@ export function checkNewSurvey(input: NewSurveyInput): Omit<PublicSurvey, 'id' |
   return { title, org, intro, threshold, questions };
 }
 
+/** What the avatar signs for a question. The choices are signed too, so nobody has to read them in English. */
+export function signedText(q: Question): string {
+  if (q.kind !== 'choice' || !q.choices?.length) return q.text;
+  return `${q.text} You can choose: ${q.choices.slice(0, -1).join(', ')}, or ${q.choices[q.choices.length - 1]}.`;
+}
+
 /** Checks one person's answers against the survey. Unknown questions and extra fields are dropped. */
 export function checkAnswers(survey: PublicSurvey, raw: unknown): Answer[] {
   if (survey.status !== 'open') throw new RuleError('survey', 'This survey is closed.');
@@ -84,14 +90,16 @@ export function checkAnswers(survey: PublicSurvey, raw: unknown): Answer[] {
 }
 
 /**
- * Turns everyone's answers into results. Nothing is shown below the survey's threshold, and a
- * question that fewer people answered than the threshold stays hidden too. `order` decides the
+ * Turns everyone's answers into results. Nothing is shown while the survey is open: otherwise the
+ * organisation could look before and after one person answers, and see who wrote the new words.
+ * Nothing is shown below the survey's threshold either, and a question that fewer people answered
+ * than the threshold stays hidden too. `order` decides the
  * order of open answers; pass a shuffle so that the order says nothing about who sent them first.
  */
 export function buildResults(survey: PublicSurvey, responses: Answer[][], order: <T>(items: T[]) => T[] = (x) => x): Results {
   const count = responses.length;
   const threshold = survey.threshold;
-  if (count < threshold) return { locked: true, count, threshold };
+  if (survey.status === 'open' || count < threshold) return { locked: true, count, threshold, open: survey.status === 'open' };
   const questions: QuestionResult[] = survey.questions.map((q) => {
     const answers = responses.map((r) => r.find((a) => a.questionId === q.id)).filter((a): a is Answer => Boolean(a));
     const total = answers.length;

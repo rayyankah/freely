@@ -7,6 +7,8 @@ import type { Store } from './store.js';
 
 interface StoredSurvey extends PublicSurvey {
   ownerHash: string;
+  /** How many answers there were when the survey closed. Later ones are never shown. */
+  closedCount?: number;
 }
 
 const surveyKey = (id: string) => `survey:${id}`;
@@ -17,7 +19,7 @@ function validId(id: string): boolean {
 }
 
 export function publicView(s: StoredSurvey | PublicSurvey): PublicSurvey {
-  const { ownerHash: _hidden, ...rest } = s as StoredSurvey;
+  const { ownerHash: _hash, closedCount: _count, ...rest } = s as StoredSurvey;
   return rest;
 }
 
@@ -57,7 +59,7 @@ export async function createSurvey(store: Store, input: NewSurveyInput): Promise
 }
 
 /** Stores one person's answers and returns exactly what was stored, for the receipt. The sample stores nothing. */
-export async function addResponse(store: Store, id: string, raw: unknown): Promise<{ stored: Answer[]; kept: boolean }> {
+export async function addResponse(store: Store, id: string, raw: unknown): Promise<{ stored: Answer[]; kept: boolean; count?: number }> {
   const s = await loadSurvey(store, id);
   let answers: Answer[];
   try {
@@ -66,16 +68,18 @@ export async function addResponse(store: Store, id: string, raw: unknown): Promi
     toHttp(err);
   }
   if (s.sample) return { stored: answers, kept: false };
-  await store.rpush(responsesKey(id), JSON.stringify(answers));
-  return { stored: answers, kept: true };
+  const count = await store.rpush(responsesKey(id), JSON.stringify(answers));
+  const now = await loadSurvey(store, id);
+  if (now.status === 'closed' && count > (now.closedCount ?? 0)) throw new HttpError(409, 'closed', 'This survey closed while you were sending, so your answers will not be read.');
+  return { stored: answers, kept: true, count };
 }
 
 export async function getResults(store: Store, id: string, key: string | null): Promise<Results & { madeUp?: boolean }> {
   const s = await loadSurvey(store, id);
-  if (s.sample) return { ...buildResults(s, SAMPLE_SEEDS, shuffled), madeUp: true };
+  if (s.sample) return { ...buildResults({ ...s, status: 'closed' }, SAMPLE_SEEDS, shuffled), madeUp: true };
   checkOwner(s, key);
   const raw = await store.lrange(responsesKey(id));
-  const responses = raw.map((r) => JSON.parse(r) as Answer[]);
+  const responses = raw.slice(0, s.closedCount ?? raw.length).map((r) => JSON.parse(r) as Answer[]);
   return buildResults(s, responses, shuffled);
 }
 
@@ -88,8 +92,18 @@ export async function ownerSurvey(store: Store, id: string, key: string | null):
 export async function closeSurvey(store: Store, id: string, key: string | null, open = false): Promise<PublicSurvey> {
   const s = await loadSurvey(store, id);
   checkOwner(s, key);
+  // Once the answers can be read, the survey stays closed. A new answer could be told apart from the ones already seen.
+  if (open && s.status === 'closed' && (await store.llen(responsesKey(id))) >= s.threshold) {
+    throw new HttpError(409, 'already_read', 'The answers can be read now, so this survey stays closed. A new answer would stand out from the others. You can make a new survey instead.');
+  }
+  if (!open && s.status === 'closed') return publicView(s);
   s.status = open ? 'open' : 'closed';
+  s.closedCount = undefined;
   await saveSurvey(store, s);
+  if (!open) {
+    s.closedCount = await store.llen(responsesKey(id));
+    await saveSurvey(store, s);
+  }
   return publicView(s);
 }
 

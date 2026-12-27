@@ -1,5 +1,9 @@
+import { SAMPLE, SAMPLE_ID } from '../../shared/sample.js';
+import { aslPlayer } from '../asl.js';
 import { h } from '../dom.js';
 import { page, REPO } from '../layout.js';
+import { drafts } from '../local.js';
+import { navigate } from '../router.js';
 
 export function home(root: HTMLElement): void {
   document.title = 'Freely: anonymous surveys Deaf people can answer in ASL';
@@ -11,68 +15,73 @@ export function home(root: HTMLElement): void {
       h(
         'div',
         null,
-        h('h1', null, 'Surveys Deaf people can answer in ASL, without showing their face.'),
-        h('p', { class: 'lead' }, 'Freely reads each signed answer and turns it into words. You check the words. The organisation gets only the words, never the video.'),
+        h('h1', null, 'Say what you think in ASL. They get your words and never your face.'),
+        h('p', { class: 'lead' }, 'Freely is for anonymous surveys at work, at school and in Deaf communities. You sign, check the words, and send only the words.'),
         h(
           'div',
           { class: 'actions' },
-          h('a', { href: '/s/sample', class: 'button', 'data-link': true }, 'Answer a sample survey'),
+          h('a', { href: '/s/sample', class: 'button', 'data-link': true }, 'Answer the sample survey'),
           h('a', { href: '/new', class: 'button secondary', 'data-link': true }, 'Make a survey'),
         ),
-        h('p', { class: 'muted small' }, 'No account needed. The sample works with a camera, or with a signed sample if you have none.'),
       ),
-      h(
-        'div',
-        { class: 'figure' },
-        h(
-          'ol',
-          { class: 'flow', 'aria-label': 'What happens to an answer' },
-          step(1, 'You sign your answer to the camera.'),
-          step(2, "Sign-Speak's IRIS 5 reads it while you sign."),
-          step(3, 'You check the words, and fix them if they are wrong.'),
-          step(4, 'The organisation gets the words. Your video is not kept.'),
-        ),
-      ),
+      firstQuestion(),
+    ),
+    h(
+      'section',
+      { class: 'swap', 'aria-labelledby': 'swap-h' },
+      h('h2', { id: 'swap-h' }, 'What leaves your camera, and what they get'),
+      h('div', { class: 'tile' }, h('p', null, 'Your video goes to Sign-Speak, whose software reads ASL.'), h('p', null, 'Freely does not save it, and the organisation never gets it.')),
+      h('div', { class: 'wordtile' }, h('p', null, 'People talk over each other, so I miss what was decided.')),
     ),
     h(
       'section',
       { class: 'section' },
-      h('h2', null, 'Why a signed answer is never anonymous today'),
-      h('p', null, 'In ASL, the face is part of the grammar, so a signed answer cannot be blurred. That is why answering a survey in ASL usually means showing your face to the people who run it.'),
+      h('h2', null, 'What keeps you anonymous'),
+      h(
+        'ul',
+        { class: 'rules' },
+        h('li', null, 'The organisation can read nothing until it closes the survey, and only if at least five people have answered. If it could look earlier, it would see whose answer came last.'),
+        h('li', null, 'Before you send, Freely marks words that could tell them who you are, such as "my interpreter" in a team with one Deaf person.'),
+        h('li', null, 'The answers come in random order, without dates, and nothing says whether an answer was signed or typed.'),
+      ),
+      h('p', null, h('a', { href: '/how', 'data-link': true }, 'How it works, and what it cannot protect you from')),
+    ),
+    h(
+      'section',
+      { class: 'section' },
+      h('h2', null, 'Why answering in ASL usually shows your face'),
+      h('p', null, 'In ASL, the face is part of the grammar, so a signed answer cannot be blurred without losing some of its meaning. Someone has to watch the video.'),
       h(
         'p',
         null,
-        'In British Columbia in 2026, a parent who wanted to answer a government survey in ASL had to book a recorded video call with an interpreter and an official. A parent who typed did it alone, at any time. ',
+        'In 2026, British Columbia ran an online survey about language services for deaf children. To answer it in ASL, you had to book a video call with an interpreter and an official, who recorded it. ',
         h('a', { href: 'https://engage.gov.bc.ca/deafandhardofhearing/online-survey-asl-version/' }, 'See the survey page'),
         '.',
       ),
       h(
         'p',
         null,
-        'We looked at five public surveys from Deaf-serving government bodies that offer an ASL answer. All five took the answer on camera, in front of staff. Four of them promised anonymity, or asked for no identifying details, on the same page. ',
-        h('a', { href: `${REPO}/blob/main/docs/survey-audit.md` }, 'The five surveys and what they say'),
+        'We looked at four public surveys from Illinois, Minnesota and British Columbia that offer an ASL answer. In all four, the staff see the face of the person answering. Three of them promised anonymity, or asked people not to identify themselves, on the same page. ',
+        h('a', { href: `${REPO}/blob/main/docs/survey-audit.md` }, 'The surveys and what they say'),
         '.',
       ),
-    ),
-    h(
-      'section',
-      { class: 'section' },
-      h('h2', null, 'The rules Freely keeps'),
-      h(
-        'ul',
-        { class: 'rules' },
-        h('li', null, 'No video is kept. Freely never saves it.'),
-        h('li', null, 'The organisation can never ask for a video. There is no button for it.'),
-        h('li', null, 'Results stay hidden until at least five people have answered.'),
-        h('li', null, 'Answers are shown in random order, with no dates or times.'),
-        h('li', null, 'Nothing shows whether an answer was signed or typed. In a team with one Deaf person, that alone would name them.'),
-        h('li', null, 'You see exactly what will be sent before you send it.'),
-      ),
-      h('p', null, h('a', { href: '/how', 'data-link': true }, 'How it works, and where your video goes')),
     ),
   );
 }
 
-function step(n: number, text: string): HTMLElement {
-  return h('li', null, h('span', { class: 'n', 'aria-hidden': 'true' }, String(n)), h('span', null, text));
+/** The sample's first question, on the start page. Choosing an answer opens the survey at question 2. */
+function firstQuestion(): HTMLElement {
+  const q = SAMPLE.questions[0];
+  const choose = (choice: number) => {
+    drafts.set(SAMPLE_ID, { ...drafts.get(SAMPLE_ID), [q.id]: { choice } });
+    navigate('/s/sample#q2');
+  };
+  return h(
+    'div',
+    { class: 'try' },
+    h('p', { class: 'small' }, 'Try it with a made-up staff survey'),
+    aslPlayer(q.asl, 'The first question, signed', { autoplay: true, hideMissing: true }),
+    h('h2', { id: 'try-q' }, q.text),
+    h('div', { class: 'choices', role: 'group', 'aria-labelledby': 'try-q' }, ...(q.choices ?? []).map((c, i) => h('button', { type: 'button', class: 'choice', onclick: () => choose(i) }, c))),
+  );
 }

@@ -1,4 +1,4 @@
-# Five public surveys: how they let Deaf people answer in ASL
+# Public surveys: how they let Deaf people answer in ASL
 
 Checked on 26 December 2026.
 
@@ -16,10 +16,12 @@ Checked on 26 December 2026.
 
 ## Result
 
-- **5 of 5** surveys that describe an ASL route take the ASL answer on camera, recorded or live, in front of the organisation's staff.
-- **4 of 5** promise anonymity or ask for no identifying details on the same page (numbers 1, 3, 4, 5).
-- Number 4 is the clearest case: a hearing parent types alone, at any time, and a Deaf parent books a recorded 45-minute call with two officials.
+Number 5 is left out of the count, because we could not open its page and only saw a search snippet.
+
+- **4 of 4** surveys that describe an ASL route have staff see the person answering, in a recorded video or a video call.
+- **3 of 4** promise anonymity or ask for no identifying details on the same page (numbers 1, 3 and 4).
+- Number 4 is the clearest case: there was an online survey to fill in, and anyone who wanted to answer in ASL booked a recorded video call of up to 45 minutes with an interpreter and an official. The survey was for families, professionals and the Deaf and hard of hearing community. (Read again on 27 December 2026.)
 
 ## Limits
 
-Five surveys, three governments, found by three searches. This shows that the conflict exists and is ordinary practice. It does not show how common it is. The organisations in this list are doing their best with the tools that exist; none of this is a criticism of them.
+Four surveys from three governments (two are from Illinois), found by three searches. This shows that the conflict exists and is ordinary practice. It does not show how common it is. The organisations in this list are doing their best with the tools that exist; none of this is a criticism of them.

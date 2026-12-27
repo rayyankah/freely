@@ -3,68 +3,71 @@ import { page, REPO } from '../layout.js';
 
 export function howPage(root: HTMLElement): void {
   document.title = 'How Freely works · Freely';
+  const section = (title: string, id: string | undefined, ...body: (Node | string)[]) => h('section', { class: 'section', id }, h('h2', null, title), ...body);
+  const list = (tag: 'ul' | 'ol', ...items: string[]) => h(tag, { class: 'rules' }, ...items.map((t) => h('li', null, t)));
   page(
     root,
     h('h1', null, 'How Freely works'),
-    h('p', { class: 'lead' }, 'A signed answer becomes words before anyone at the organisation sees it. Here is every step, and what is kept at each one.'),
-    h(
-      'section',
-      { class: 'section' },
-      h('h2', null, 'One answer, step by step'),
-      h(
+    h('p', { class: 'lead' }, 'Your signing becomes written words before anyone at the organisation sees it.'),
+    section(
+      'What happens to one answer',
+      undefined,
+      list(
         'ol',
-        { class: 'rules' },
-        h('li', null, h('strong', null, 'The question. '), 'Each question is shown in English and signed by Sign-Speak\u2019s avatar.'),
-        h('li', null, h('strong', null, 'Your camera. '), 'When you choose to answer in ASL, the browser opens your camera only. Freely never turns on the microphone.'),
-        h('li', null, h('strong', null, 'The live reading. '), 'Your video goes straight from your browser to Sign-Speak over a live call. IRIS 5 View reads it, and IRIS 5 Glimpse shows the words while you sign. Phrases lock in as they settle.'),
-        h('li', null, h('strong', null, 'Your check. '), 'You see the words and can fix them, sign again, or have the avatar sign them back to you in the same call.'),
-        h('li', null, h('strong', null, 'Sending. '), 'Only the words you approved are sent to Freely\u2019s server and stored. The camera is switched off before you send.'),
-        h('li', null, h('strong', null, 'The results. '), 'The organisation sees the words when enough people have answered, in random order, with no times. Staff who prefer ASL can have any answer signed by the avatar.'),
+        'You see each question and its choices in English and, where the avatar has signed them, in ASL.',
+        'When you choose to answer in ASL, Freely first tells you who gets your video. If you agree, your browser turns on the camera. Freely never uses the microphone.',
+        'Your video goes from your browser to Sign-Speak in a live call. Its IRIS 5 model reads the signing, and the words appear while you sign.',
+        'You check the words. You can change them, sign again, or watch the avatar sign them back to you.',
+        'When you press "Use these words", the camera goes off.',
+        'You see everything together once more, with a mark on words that could tell people who you are. Your browser finds them with fixed rules, so nothing is sent for this. You decide what to change.',
+        'When you press Send, the words reach Freely.',
+        'The organisation can read the answers after it closes the survey, if enough people have answered. Staff who prefer ASL can have the avatar sign any answer.',
+        'If the organisation replies, you see the reply on the same link, in English and in ASL.',
       ),
     ),
-    h(
-      'section',
-      { class: 'section', id: 'privacy' },
-      h('h2', null, 'Where your video goes'),
-      h('p', null, 'Your video goes to one place: Sign-Speak, the company that reads the signing. It does not go to Freely\u2019s server, and the organisation that runs the survey never receives it.'),
+    section(
+      'Where your video goes',
+      'privacy',
+      h('p', null, "Your video goes to Sign-Speak, the company that reads the signing. It doesn't pass through Freely's server, and the organisation never gets it."),
       h(
         'p',
         null,
-        'Sign-Speak\u2019s terms allow it to use what it receives to run and improve its services, including to train its software. ',
-        h('a', { href: 'https://www.sign-speak.com/legal/customer' }, 'Sign-Speak\u2019s terms'),
+        "Freely doesn't save the video, but Sign-Speak has its own rules. Its terms let it use what it receives to run and improve its services, and that includes training its software. Please read ",
+        h('a', { href: 'https://www.sign-speak.com/legal/customer' }, "Sign-Speak's terms"),
         ' and ',
         h('a', { href: 'https://www.sign-speak.com/legal/privacy' }, 'privacy policy'),
-        ' apply to it. If that is not right for you, type your answer instead.',
+        '. If you would rather not agree to them, you can type your answer.',
       ),
-      h('p', null, 'If you change the words before you approve them, Freely sends Sign-Speak the corrected words, so its reading can improve. Never the video.'),
-      h('p', null, 'Freely stores no time, no device details and no address with an answer. It does not record whether you signed or typed.'),
+      h('p', null, 'If you change a word that was read wrong, Freely sends Sign-Speak the corrected words so that its reading can improve.'),
+      h('p', null, 'With each answer, Freely stores the words and nothing about when, where or how you gave them.'),
     ),
-    h(
-      'section',
-      { class: 'section' },
-      h('h2', null, 'What Freely refuses to do'),
-      h(
+    section(
+      'Why nobody can read the answers early',
+      undefined,
+      h('p', null, 'If a survey shows the answers as they come in, somebody can look before and after you answer and see which words are yours. In Freely, the organisation sees only how many people have answered until it closes the survey. After that, nobody can add an answer, and the survey cannot be opened again.'),
+      h('p', null, 'A question that too few people answered stays hidden even then.'),
+    ),
+    section(
+      'What it cannot protect you from',
+      'limits',
+      list(
         'ul',
-        { class: 'rules' },
-        h('li', null, 'Give anyone a video, including the organisation.'),
-        h('li', null, 'Show results before the survey has enough answers.'),
-        h('li', null, 'Summarise answers or guess what people meant. Every word comes from the person who answered.'),
-        h('li', null, 'Run surveys for medical emergencies, diagnosis, police matters or loan decisions. Sign-Speak\u2019s terms rule these out.'),
+        'An organisation could send in answers of its own until there are enough to read. Then it would know which ones are not its own. If you do not trust the people asking, write nothing that you would not sign with your name.',
+        'Whoever runs the server that Freely is on could read the stored answers. The answers are stored without names, dates or devices.',
+        'Freely finds words that may point to you with simple rules, so it misses some. A story that only you could tell still points to you.',
       ),
     ),
-    h(
-      'section',
-      { class: 'section' },
-      h('h2', null, 'Limits'),
-      h(
+    section(
+      'What it cannot do',
+      undefined,
+      list(
         'ul',
-        { class: 'rules' },
-        h('li', null, 'Freely reads ASL only, because that is what IRIS 5 reads today.'),
-        h('li', null, 'The reading can be wrong. That is why you check every answer before it is sent.'),
-        h('li', null, 'The words themselves can still give a person away, as they can in any survey. Leave out names and details you would not want known.'),
-        h('li', null, 'So far Freely has been tested with Sign-Speak\u2019s avatar signing, not with Deaf signers. Tests with Deaf signers matter most and come next.'),
+        'It reads American Sign Language only, because that is what IRIS 5 reads.',
+        'It makes mistakes, so please check every answer.',
+        "It has been tested with Sign-Speak's avatar as the signer. No Deaf signer has tested it yet.",
+        "It may not be used for medical emergencies, diagnosis, police matters or loan decisions, because Sign-Speak's terms forbid them.",
       ),
-      h('p', null, h('a', { href: REPO }, 'The source code, tests and measurements are public.')),
+      h('p', null, h('a', { href: REPO }, 'Source code, tests and measurements')),
     ),
   );
 }

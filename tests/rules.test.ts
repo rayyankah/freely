@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildResults, checkAnswers, checkNewSurvey, resultsCsv, RuleError } from '../shared/rules.js';
+import { buildResults, checkAnswers, checkNewSurvey, resultsCsv, RuleError, signedText } from '../shared/rules.js';
 import { SAMPLE, SAMPLE_SEEDS } from '../shared/sample.js';
 import type { Answer, PublicSurvey } from '../shared/types.js';
 
@@ -9,13 +9,15 @@ const survey: PublicSurvey = {
   org: 'O',
   intro: '',
   threshold: 3,
-  status: 'open',
+  status: 'closed',
   questions: [
     { id: 'q1', kind: 'choice', text: 'Pick', choices: ['A', 'B'] },
     { id: 'q2', kind: 'open', text: 'Say' },
     { id: 'q3', kind: 'open', text: 'More', optional: true },
   ],
 };
+
+const openSurvey: PublicSurvey = { ...survey, status: 'open' };
 
 describe('checkNewSurvey', () => {
   it('cleans spaces and numbers the questions', () => {
@@ -41,7 +43,7 @@ describe('checkNewSurvey', () => {
 
 describe('checkAnswers', () => {
   it('keeps only the words and the choice, and drops everything else that was sent', () => {
-    const out = checkAnswers(survey, [
+    const out = checkAnswers(openSurvey, [
       { questionId: 'q1', choice: 1, mode: 'asl', time: 123 },
       { questionId: 'q2', text: '  hello ', signed: true },
       { questionId: 'zz', text: 'unknown question' },
@@ -53,8 +55,8 @@ describe('checkAnswers', () => {
   });
 
   it('asks for required answers and checks the choice range', () => {
-    expect(() => checkAnswers(survey, [{ questionId: 'q1', choice: 1 }])).toThrow(/Please answer: Say/);
-    expect(() => checkAnswers(survey, [{ questionId: 'q1', choice: 5 }, { questionId: 'q2', text: 'x' }])).toThrow(/choose/);
+    expect(() => checkAnswers(openSurvey, [{ questionId: 'q1', choice: 1 }])).toThrow(/Please answer: Say/);
+    expect(() => checkAnswers(openSurvey, [{ questionId: 'q1', choice: 5 }, { questionId: 'q2', text: 'x' }])).toThrow(/choose/);
     expect(() => checkAnswers({ ...survey, status: 'closed' }, [])).toThrow(/closed/);
   });
 });
@@ -63,7 +65,12 @@ describe('buildResults', () => {
   const r = (n: number): Answer[][] => Array.from({ length: n }, (_, i) => [{ questionId: 'q1', choice: i % 2 }, { questionId: 'q2', text: `answer ${i}` }]);
 
   it('shows nothing until the threshold is reached', () => {
-    expect(buildResults(survey, r(2))).toEqual({ locked: true, count: 2, threshold: 3 });
+    expect(buildResults(survey, r(2))).toEqual({ locked: true, count: 2, threshold: 3, open: false });
+  });
+
+  it('shows nothing while the survey is open, however many people have answered', () => {
+    const res = buildResults(openSurvey, r(20));
+    expect(res).toEqual({ locked: true, count: 20, threshold: 3, open: true });
   });
 
   it('counts choices and lists open answers once the threshold is reached', () => {
@@ -89,7 +96,7 @@ describe('buildResults', () => {
   });
 
   it('the sample: six made-up answers open the results, and the optional question stays hidden', () => {
-    const res = buildResults(SAMPLE, SAMPLE_SEEDS);
+    const res = buildResults({ ...SAMPLE, status: 'closed' }, SAMPLE_SEEDS);
     if (res.locked) throw new Error('should be open');
     expect(res.count).toBe(6);
     expect(res.questions.find((q) => q.questionId === 'q5')?.hidden).toBe(true);
@@ -97,6 +104,13 @@ describe('buildResults', () => {
 
   it('every sample seed passes the same checks as a real answer', () => {
     for (const seed of SAMPLE_SEEDS) expect(checkAnswers(SAMPLE, seed)).toEqual(seed);
+  });
+});
+
+describe('signedText', () => {
+  it('signs the choices with the question, so nobody has to read them in English', () => {
+    expect(signedText(survey.questions[0])).toBe('Pick You can choose: A, or B.');
+    expect(signedText(survey.questions[1])).toBe('Say');
   });
 });
 
