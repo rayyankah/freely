@@ -230,7 +230,7 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
         'ul',
         { class: 'rules' },
         h('li', null, `Sign-Speak turns your video into text. ${survey.org} never gets it, and Freely doesn't save it.`),
-        h('li', null, 'Sign-Speak may use the video to improve its software. ', h('a', { href: 'https://www.sign-speak.com/legal/customer', target: '_blank', rel: 'noopener' }, 'Terms')),
+        h('li', null, 'Sign-Speak may use the video to improve its software. ', h('a', { href: 'https://www.sign-speak.com/legal/customer', target: '_blank', rel: 'noopener' }, 'Terms'), ' · ', h('a', { href: 'https://www.sign-speak.com/legal/privacy', target: '_blank', rel: 'noopener' }, 'Privacy policy')),
         h('li', null, 'Your microphone stays off.'),
       ),
       h('div', { class: 'actions' }, go, h('button', { type: 'button', class: 'link', onclick: () => written(q, index, box, true) }, 'Type instead')),

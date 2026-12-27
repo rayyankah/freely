@@ -2,7 +2,9 @@
 
 Freely is a survey tool for the [IRIS 5 Hackathon](https://www.sign-speak.com/hackathon). You can answer in American Sign Language (ASL), and the people who run the survey get your words and never see your face.
 
-Try it at [freely-alpha.vercel.app](https://freely-alpha.vercel.app).
+Try it at [freely-alpha.vercel.app](https://freely-alpha.vercel.app). [docs/JUDGES.md](docs/JUDGES.md) is a five-minute tour.
+
+![The end of the demo: the answer that was just sent stands among six others](docs/pictures/answers.jpg)
 
 ## Why I made it
 
@@ -16,10 +18,12 @@ I wanted to know whether British Columbia was unusual, so I looked at four publi
 
 If you are answering a survey:
 
+![Question 2 of the demo, signed by the avatar, with the ways to answer beside it](docs/pictures/question.jpg)
+
 1. You see each question and its choices in English, and signed by Sign-Speak's avatar.
 2. You sign your answer to the camera, and the words appear while you sign. You can also type.
 3. You check the words. You can change them, sign again, or have the avatar sign them back to you.
-4. You see everything the organisation will get. Freely marks the words that could tell them who you are, such as "my interpreter" or a name, and you decide whether to change them.
+4. You see everything the organisation will get ([picture](docs/pictures/check.jpg)). Freely marks the words that could tell them who you are, such as "my interpreter" or a name, and you decide whether to change them.
 5. You send it, and you see how many people have answered so far. In the demo you also see your answer among the others, the way the organisation gets it.
 6. If the organisation replies, the reply appears on the same link, in English and in ASL.
 
@@ -38,6 +42,8 @@ If you run the survey, you start from a ready-made set of questions or write you
 The video does go to Sign-Speak, because its software does the reading. Sign-Speak's terms let it use what it receives to improve that software, and Freely says so and asks you to agree before the camera goes on.
 
 ## How it uses Sign-Speak
+
+![The video goes from the browser to Sign-Speak, and the organisation gets only the words](docs/pictures/how-it-works.jpg)
 
 | When | Endpoint | What it does |
 |---|---|---|
