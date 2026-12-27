@@ -1,0 +1,479 @@
+{
+  "summary": {
+    "date": "2026-12-27",
+    "model": "iris.5.glance",
+    "signer": "Sign-Speak's avatar (slg.3.md, v2-subject-2), not a person",
+    "cases": 20,
+    "answers_with_every_key_word": 11,
+    "key_words_kept": "38 of 49",
+    "mean_word_recall": 0.81
+  },
+  "rows": [
+    {
+      "case": 1,
+      "signed_text": "People talk over each other, so the interpreter cannot keep up.",
+      "key_words": [
+        "talk",
+        "interpreter"
+      ],
+      "reading": "People talk over science, so interpreters can't keep up.",
+      "key_words_kept": [
+        "talk"
+      ],
+      "key_words_lost": [
+        "interpreter"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.64,
+      "confidence": 0.9978447752189116,
+      "clip_seconds": 3.5,
+      "seconds_to_read": 24,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_27aee0a206bd4a9fb1bfc366ee6b7ccd"
+    },
+    {
+      "case": 2,
+      "signed_text": "Please send the agenda one day early.",
+      "key_words": [
+        "agenda",
+        "day"
+      ],
+      "reading": "Please send your account one day early.",
+      "key_words_kept": [
+        "day"
+      ],
+      "key_words_lost": [
+        "agenda"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.71,
+      "confidence": 0.9998912061973114,
+      "clip_seconds": 2.525,
+      "seconds_to_read": 11.2,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_50c2a6b090b54eb0a221b1bd261a7b5b"
+    },
+    {
+      "case": 3,
+      "signed_text": "I do not feel safe telling my manager the truth.",
+      "key_words": [
+        "not",
+        "safe",
+        "manager"
+      ],
+      "reading": "I don't feel safe telling my manager the truth.",
+      "key_words_kept": [
+        "not",
+        "safe",
+        "manager"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.9947089731007194,
+      "clip_seconds": 2.9,
+      "seconds_to_read": 11.2,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_5ff8fbbba78d469f9ece8d56ca062e1e"
+    },
+    {
+      "case": 4,
+      "signed_text": "The captions on the training videos are often wrong.",
+      "key_words": [
+        "captions",
+        "training",
+        "wrong"
+      ],
+      "reading": "The captions on the practice videos are often wrong.",
+      "key_words_kept": [
+        "captions",
+        "wrong"
+      ],
+      "key_words_lost": [
+        "training"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.89,
+      "confidence": 0.997740529027934,
+      "clip_seconds": 3.45,
+      "seconds_to_read": 15.1,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_4e1bd96d9ecd4f0796d194bb2c8b5372"
+    },
+    {
+      "case": 5,
+      "signed_text": "We need an interpreter at every team meeting.",
+      "key_words": [
+        "interpreter",
+        "meeting"
+      ],
+      "reading": "We need interpreters in every team meeting.",
+      "key_words_kept": [
+        "meeting"
+      ],
+      "key_words_lost": [
+        "interpreter"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.63,
+      "confidence": 0.9971045665421948,
+      "clip_seconds": 3.175,
+      "seconds_to_read": 13.2,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_9f014b683d6b4981aafc4e1a03d33cc9"
+    },
+    {
+      "case": 6,
+      "signed_text": "My manager never looks at me when he talks.",
+      "key_words": [
+        "manager",
+        "never"
+      ],
+      "reading": "My manager never looks at me when he talks.",
+      "key_words_kept": [
+        "manager",
+        "never"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.9877030133345948,
+      "clip_seconds": 2.975,
+      "seconds_to_read": 11.7,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_42919304057e4b0f9a45ca01bd69cd4d"
+    },
+    {
+      "case": 7,
+      "signed_text": "I waited three weeks for an interpreter.",
+      "key_words": [
+        "three",
+        "weeks",
+        "interpreter"
+      ],
+      "reading": "I waited three weeks for an interpreter.",
+      "key_words_kept": [
+        "three",
+        "weeks",
+        "interpreter"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.9972461026859784,
+      "clip_seconds": 2,
+      "seconds_to_read": 13.4,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_03e27dd8bb4440888fb9092dd0b6b2b7"
+    },
+    {
+      "case": 8,
+      "signed_text": "The fire alarm in our office has no flashing light.",
+      "key_words": [
+        "alarm",
+        "light"
+      ],
+      "reading": "The fire alarm in our office has no decorations.",
+      "key_words_kept": [
+        "alarm"
+      ],
+      "key_words_lost": [
+        "light"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.8,
+      "confidence": 0.999353741201682,
+      "clip_seconds": 3.55,
+      "seconds_to_read": 17,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_cab32125b1c94fed9973182850797c36"
+    },
+    {
+      "case": 9,
+      "signed_text": "I like my job, but I feel left out.",
+      "key_words": [
+        "like",
+        "job",
+        "left out"
+      ],
+      "reading": "I like my job, but I feel left out.",
+      "key_words_kept": [
+        "like",
+        "job",
+        "left out"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.9883764696517318,
+      "clip_seconds": 2.775,
+      "seconds_to_read": 12.3,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_23b8fedab0c94a449b46d6fb984f4a68"
+    },
+    {
+      "case": 10,
+      "signed_text": "Please write the decisions in the chat.",
+      "key_words": [
+        "write",
+        "chat"
+      ],
+      "reading": "Please write your decision in the conversation.",
+      "key_words_kept": [
+        "write"
+      ],
+      "key_words_lost": [
+        "chat"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.57,
+      "confidence": 0.9945769968869682,
+      "clip_seconds": 2.1,
+      "seconds_to_read": 13.1,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_665fd800bfcb47728f6af2057cb40087"
+    },
+    {
+      "case": 11,
+      "signed_text": "Nobody told me the meeting was moved.",
+      "key_words": [
+        "nobody",
+        "meeting",
+        "moved"
+      ],
+      "reading": "There's nothing for me to move.",
+      "key_words_kept": [],
+      "key_words_lost": [
+        "nobody",
+        "meeting",
+        "moved"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.14,
+      "confidence": 0.9318400248969376,
+      "clip_seconds": 2.225,
+      "seconds_to_read": 13.3,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_ba97c897c80244a69a271c824dbbdb63"
+    },
+    {
+      "case": 12,
+      "signed_text": "I want to lead a project next year.",
+      "key_words": [
+        "lead",
+        "project",
+        "next year"
+      ],
+      "reading": "I'm waiting to lead the project next year.",
+      "key_words_kept": [
+        "lead",
+        "project",
+        "next year"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 0.75,
+      "confidence": 0.984418534279146,
+      "clip_seconds": 2.075,
+      "seconds_to_read": 13.1,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_b4d9f68d0c4f494c824ea84bf3783fbb"
+    },
+    {
+      "case": 13,
+      "signed_text": "The phone is the only way to call in sick.",
+      "key_words": [
+        "phone",
+        "sick"
+      ],
+      "reading": "The phone is the only way to call in sick.",
+      "key_words_kept": [
+        "phone",
+        "sick"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.996161824195412,
+      "clip_seconds": 2.225,
+      "seconds_to_read": 11.7,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_f40d9cf941d648938c63e32b9b2a363b"
+    },
+    {
+      "case": 14,
+      "signed_text": "Training should be in sign language too.",
+      "key_words": [
+        "training",
+        "sign language"
+      ],
+      "reading": "Training is needed in sign language as well.",
+      "key_words_kept": [
+        "training",
+        "sign language"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 0.57,
+      "confidence": 0.9328009959651732,
+      "clip_seconds": 1.95,
+      "seconds_to_read": 13.3,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_e35f0d8299cf4513b08841c6b293867c"
+    },
+    {
+      "case": 15,
+      "signed_text": "I am tired of asking for the same thing.",
+      "key_words": [
+        "tired",
+        "asking"
+      ],
+      "reading": "I'm tired of asking for the same thing.",
+      "key_words_kept": [
+        "tired",
+        "asking"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.960847017409856,
+      "clip_seconds": 2.6,
+      "seconds_to_read": 12.3,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_3f18411c862e4a7a9cfd9d5cacd39159"
+    },
+    {
+      "case": 16,
+      "signed_text": "Thank you for asking us in sign language.",
+      "key_words": [
+        "thank",
+        "sign language"
+      ],
+      "reading": "Thank you for asking us in sign language.",
+      "key_words_kept": [
+        "thank",
+        "sign language"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.9811316767713816,
+      "clip_seconds": 2.5,
+      "seconds_to_read": 11.3,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_c17a5a1c988247f8bd8aa0f7536dc0a6"
+    },
+    {
+      "case": 17,
+      "signed_text": "My team is kind, but they forget to include me.",
+      "key_words": [
+        "team",
+        "forget",
+        "include"
+      ],
+      "reading": "My kind of team is different, and they forgot to include me.",
+      "key_words_kept": [
+        "team",
+        "include"
+      ],
+      "key_words_lost": [
+        "forget"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.8,
+      "confidence": 0.9845087456359604,
+      "clip_seconds": 2.9,
+      "seconds_to_read": 14.9,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_550cac9abde64893abbb25943703b88d"
+    },
+    {
+      "case": 18,
+      "signed_text": "The new schedule is much better.",
+      "key_words": [
+        "schedule",
+        "better"
+      ],
+      "reading": "The new schedule is much better.",
+      "key_words_kept": [
+        "schedule",
+        "better"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 1,
+      "confidence": 0.953769563061584,
+      "clip_seconds": 1.375,
+      "seconds_to_read": 9.4,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_bf8f841aefe54210b9819dccf168fb86"
+    },
+    {
+      "case": 19,
+      "signed_text": "I did not get the email about the party.",
+      "key_words": [
+        "not",
+        "email",
+        "party"
+      ],
+      "reading": "I didn't get an email about the party.",
+      "key_words_kept": [
+        "not",
+        "email",
+        "party"
+      ],
+      "key_words_lost": [],
+      "all_key_words_kept": true,
+      "word_recall": 0.89,
+      "confidence": 0.981034079763428,
+      "clip_seconds": 2.5,
+      "seconds_to_read": 13,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_96edef0fbe7346b6b21264d4060cccaf"
+    },
+    {
+      "case": 20,
+      "signed_text": "Please hire more Deaf staff.",
+      "key_words": [
+        "hire",
+        "deaf",
+        "staff"
+      ],
+      "reading": "Please welcome more Deaf staff.",
+      "key_words_kept": [
+        "deaf",
+        "staff"
+      ],
+      "key_words_lost": [
+        "hire"
+      ],
+      "all_key_words_kept": false,
+      "word_recall": 0.8,
+      "confidence": 0.999872087083972,
+      "clip_seconds": 2.35,
+      "seconds_to_read": 11.1,
+      "model": "iris.5.glance",
+      "status": "completed",
+      "avatar_job": "slggen_ffe421a860704ec48866aff98462dda3"
+    }
+  ]
+}

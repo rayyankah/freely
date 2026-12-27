@@ -27,6 +27,11 @@ interface Options {
   onCancel(): void;
 }
 
+/** Measured on 27 December 2026: 3.6 to 9.9 seconds, usually about 7, from the end of the signing to the last words. */
+const READING_LAST = 'Reading the last words. This can take 10 seconds.';
+
+const noWords = () => h('span', { class: 'empty' }, 'The words will appear here while you sign.');
+
 /** The part of the question screen where a person signs an answer and checks the words. */
 export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
   const el = h('div', { class: 'live' });
@@ -34,7 +39,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
   const stateDot = h('span', { class: 'dot' });
   const stateText = h('span', null, 'Getting ready…');
   const state = h('p', { class: 'state', role: 'status', 'aria-live': 'polite' }, stateDot, stateText);
-  const words = h('div', { class: 'words', 'aria-live': 'polite', 'aria-label': 'The words Sign-Speak is reading' }, h('span', { class: 'empty' }, 'The words will appear here while you sign.'));
+  const words = h('div', { class: 'words', 'aria-live': 'polite', 'aria-label': 'The words Sign-Speak is reading' }, noWords());
   const controls = h('div', { class: 'actions' });
   const note = h('div');
   el.append(cam, h('div', null, state, words, note, controls));
@@ -50,6 +55,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
 
   const setState = (text: string, live = false) => {
     stateText.textContent = text;
+    stateDot.hidden = !text;
     stateDot.classList.toggle('on', live);
   };
 
@@ -69,7 +75,11 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
 
   function renderWords(t: Transcript) {
     const segs = t.segments();
-    if (!segs.length) return;
+    // A first guess can turn out to be nothing. It must not stay on the screen as if it were read.
+    if (!segs.length) {
+      replace(words, noWords());
+      return;
+    }
     replace(
       words,
       ...segs.flatMap((s, i) => [i ? ' ' : '', h('span', { class: s.status }, s.text)]),
@@ -124,7 +134,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
     manualSigning = false;
     stopped = true;
     o.session.call?.stopSigning();
-    setState('Reading the last words…', true);
+    setState(READING_LAST, true);
     buttons();
   }
 
@@ -138,7 +148,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
     if (disposed) return;
     stopped = true;
     call.stopSigning();
-    setState('Reading the last words…', true);
+    setState(READING_LAST, true);
   }
 
   function checkButton() {
@@ -215,7 +225,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
             stopped = false;
             call.stopReadBack();
             call.transcript.reset();
-            replace(words, h('span', { class: 'empty' }, 'The words will appear here while you sign.'));
+            replace(words, noWords());
             showPreview();
             ready();
           },
@@ -285,7 +295,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
         }
         if (o.session.call?.transcript.isEmpty() || o.handsFree) ready();
       } else if (s === 'signing') setState('Reading your signing…', true);
-      else if (s === 'reading') setState('Reading the last words…', true);
+      else if (s === 'reading') setState(READING_LAST, true);
     },
     words(t) {
       if (disposed || finished) return;

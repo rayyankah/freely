@@ -182,7 +182,9 @@ describe('the live call', () => {
   });
 
   it('hands-free adds Sign Activity Detection with its beta header', () => {
-    const { body, beta } = liveSessionConfig({ handsFree: true, continuous: true, readBack: false, surveyId: 'x' });
+    const { body, beta } = liveSessionConfig({ handsFree: true, continuous: true, readBack: false });
+    // The real service refuses any other field with 400 invalid_parameter.
+    expect(Object.keys(body).sort()).toEqual(['expires_after_seconds', 'session']);
     expect(beta).toBe('slr-continuous, sign-activity-detection');
     expect((body.session.slr as Record<string, unknown>).sign_activity_detection).toEqual({ enabled: true, autotrigger: true });
     expect(body.session.modalities).toEqual(['slr']);

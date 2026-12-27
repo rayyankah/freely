@@ -18,9 +18,17 @@ export async function generate(text: string, idempotencyKey?: string): Promise<G
 }
 
 export async function download(url: string): Promise<Buffer> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Download failed: ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
+  // The clip is already made and paid for, so a dropped connection is worth another try.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Download failed: ${res.status}`);
+      return Buffer.from(await res.arrayBuffer());
+    } catch (err) {
+      if (attempt === 5) throw err;
+      await wait(attempt * 1500);
+    }
+  }
 }
 
 export async function generateToFile(text: string, idempotencyKey?: string): Promise<{ generation: Generation; bytes: Buffer }> {

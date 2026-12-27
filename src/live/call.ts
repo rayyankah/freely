@@ -173,11 +173,12 @@ export class LiveCall {
       case 'slr.transcript.done':
         window.clearTimeout(this.lastWords);
         this.transcript.done(ev as never);
-        this.on.words(this.transcript);
+        // The time goes first: the last words open the check step, which shows it.
         if (this.stoppedAt) {
           this.on.latency?.((performance.now() - this.stoppedAt) / 1000);
           this.stoppedAt = 0;
         }
+        this.on.words(this.transcript);
         if (!this.handsFree) this.on.state('ready');
         break;
       case 'sign_activity_detection.activity':

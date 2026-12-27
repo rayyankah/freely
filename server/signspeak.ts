@@ -3,7 +3,11 @@ import { HttpError } from './http.js';
 
 export const API = 'https://api.sign-speak.com/v1';
 
-/** The live call is read by IRIS 5 View, with IRIS 5 Glimpse for the words shown while signing. */
+/**
+ * The live call is read by IRIS 5 View, with IRIS 5 Glimpse for the words shown while signing.
+ * In our timing runs Glance finished about 5 seconds sooner, but it changed the meaning of the
+ * end of the sample answer each time. An answer nobody can ask about later has to be right first.
+ */
 export const LIVE_MODEL = 'iris.5.view';
 export const INTERIM_MODEL = 'iris.5.glimpse';
 export const AVATAR_MODEL = 'slg.3.md';
@@ -80,7 +84,6 @@ export interface LiveOptions {
   continuous: boolean;
   /** The avatar that signs the answer back, in the same call. */
   readBack: boolean;
-  surveyId: string;
 }
 
 export function liveSessionConfig(o: LiveOptions) {
@@ -99,8 +102,9 @@ export function liveSessionConfig(o: LiveOptions) {
     // Discourse management may shorten what the avatar signs. Here the person is checking their own words, so nothing may be left out.
     session.slg = { model: AVATAR_MODEL, avatar: AVATAR, background: 'solid', background_color: AVATAR_BACKDROP, size: '480p', fps: 20, discourse_management: false };
   }
+  // Sign-Speak accepts only these two fields here, and is not told which survey is being answered.
   const beta = [o.continuous ? 'slr-continuous' : '', o.handsFree ? 'sign-activity-detection' : ''].filter(Boolean).join(', ');
-  return { body: { expires_after_seconds: 120, session, metadata: { survey: o.surveyId.slice(0, 40) } }, beta };
+  return { body: { expires_after_seconds: 120, session }, beta };
 }
 
 export async function mintClientSecret(o: LiveOptions): Promise<ClientSecret> {

@@ -1,0 +1,92 @@
+{
+  "/asl/welcome.mp4": {
+    "text": "This survey is anonymous. You can answer in ASL or in English, and you check every answer before it is sent.",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_dddc36a3396044e5b8efd8f272fad470",
+    "bytes": 416095,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 17.9
+  },
+  "/asl/q2.mp4": {
+    "text": "What is one thing that makes team meetings hard for you?",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_531c39678b4946eab23c7fb456080981",
+    "bytes": 205051,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 16.3
+  },
+  "/asl/q1.mp4": {
+    "text": "How often do you get the information you need from team meetings? You can choose: Always, Usually, Sometimes, Rarely, or Never.",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_81a64e6202104d54b713f26b2d43ddd2",
+    "bytes": 488654,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 13.6
+  },
+  "/asl/q3.mp4": {
+    "text": "Do you feel safe giving honest feedback to your manager? You can choose: Yes, Not sure, or No.",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_459f68a0a0b74c5c96ffef73315b0bf0",
+    "bytes": 337750,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 14.9
+  },
+  "/asl/q5.mp4": {
+    "text": "Is there anything else you want us to know?",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_d742f5ea680545fb8285a580d0b7a295",
+    "bytes": 167571,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 4.5
+  },
+  "/asl/q4.mp4": {
+    "text": "If you could change one thing about how this team works, what would it be?",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_e43eb536524042b580e13a6c5b84075c",
+    "bytes": 314240,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 18.5
+  },
+  "/asl/answer-q5.mp4": {
+    "text": "Thank you for asking us in sign language.",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_651348856fa347a3acbdbc51bc31c8f2",
+    "bytes": 167365,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 7.4
+  },
+  "/asl/answer-q2.mp4": {
+    "text": "People talk over each other, so the interpreter cannot keep up and I miss what was decided.",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_419a0cf228884de9b1b1b94128813f45",
+    "bytes": 334437,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 17.9
+  },
+  "/asl/answer-q4.mp4": {
+    "text": "Please send the agenda one day early, so I can prepare with the interpreter.",
+    "made_with": "POST /v1/sign/generations",
+    "model": "slg.3.md",
+    "avatar": "v2-subject-2",
+    "generation_id": "slggen_e2bffcc987364d03b445ff59fccb3b4d",
+    "bytes": 278908,
+    "made_on": "2026-12-27",
+    "seconds_to_make": 18.5
+  }
+}

@@ -36,8 +36,8 @@ const clips = join(process.cwd(), 'tmp', 'readback');
 mkdirSync(clips, { recursive: true });
 mkdirSync(join(process.cwd(), 'results'), { recursive: true });
 
-const rows = [];
-for (let i = 0; i < CASES.length; i++) {
+const rows: Awaited<ReturnType<typeof run>>[] = [];
+async function run(i: number) {
   const c = CASES[i];
   const clip = join(clips, `case-${String(i + 1).padStart(2, '0')}.mp4`);
   const metaPath = clip.replace(/\.mp4$/, '.json');
@@ -66,9 +66,14 @@ for (let i = 0; i < CASES.length; i++) {
     status: translation.status,
     avatar_job: meta.generation_id ?? null,
   };
-  rows.push(row);
   console.log(`${row.case}. ${row.all_key_words_kept ? 'kept' : 'LOST ' + facts.lost.join(', ')} | ${reading}`);
+  return row;
 }
+// Three at a time; the rows stay in the order of the cases.
+const todo = CASES.map((_, i) => i);
+await Promise.all([0, 1, 2].map(async () => {
+  for (let i = todo.shift(); i !== undefined; i = todo.shift()) rows[i] = await run(i);
+}));
 
 const allKept = rows.filter((r) => r.all_key_words_kept).length;
 const keyTotal = rows.reduce((n, r) => n + r.key_words.length, 0);

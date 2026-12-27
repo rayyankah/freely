@@ -60,7 +60,7 @@ npm start                       builds the site and serves it at http://localhos
 
 Without a key you can still type answers, make surveys and read results. Data goes to `.data/store.json`, or to Upstash Redis if its settings are there.
 
-`npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` walks through the whole job in a browser and checks what each screen does. `npm run readback` has the avatar sign 20 answers, reads them with IRIS 5, and counts which key words come through.
+`npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` walks through the whole job in a browser and checks what each screen does. `npm run readback` has the avatar sign 20 answers, reads them with IRIS 5, and counts which key words come through. On 27 December 2026, every key word came through in 11 of the 20 ([results](results/readback-iris.5.view.md)). "Nobody told me the meeting was moved" came back as "There's nothing for me to move." That is why people check the words before they send them. These clips were signed by an avatar, so the result doesn't show how well Deaf signers are read.
 
 ## Limits
 

@@ -116,12 +116,12 @@ async function handle(request: Request): Promise<Response> {
     await perDay(store, 'calls', 400);
     const handsFree = mode === 'camera' && Boolean(body.handsFree);
     try {
-      const secret = await mintClientSecret({ handsFree, continuous: true, readBack: true, surveyId: survey.id });
+      const secret = await mintClientSecret({ handsFree, continuous: true, readBack: true });
       return json({ clientSecret: secret.client_secret.value, expiresAt: secret.client_secret.expires_at, iceServers: secret.ice_servers ?? [], handsFree, continuous: true });
     } catch (err) {
       // Continuous mode and hands-free start are previews. If either is refused, open a plain call.
       if (err instanceof SignSpeakError && (err.code === 'beta_required' || err.code === 'invalid_parameter' || err.code === 'unknown_beta')) {
-        const secret = await mintClientSecret({ handsFree: false, continuous: false, readBack: true, surveyId: survey.id });
+        const secret = await mintClientSecret({ handsFree: false, continuous: false, readBack: true });
         return json({ clientSecret: secret.client_secret.value, expiresAt: secret.client_secret.expires_at, iceServers: secret.ice_servers ?? [], handsFree: false, continuous: false });
       }
       throw err;
