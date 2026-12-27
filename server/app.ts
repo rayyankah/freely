@@ -96,7 +96,7 @@ async function handle(request: Request): Promise<Response> {
       }
       if (!s.welcome) {
         await perDay(store, 'signs', 150);
-        const g = await createGeneration(`${s.org} asks for your answers. ${s.intro} ${s.org} gets your words and never your video.`.replace(/\s+/g, ' '), `${b}-welcome`);
+        const g = await createGeneration(`${s.intro} ${s.org} gets your words and never sees your video.`.replace(/\s+/g, ' '), `${b}-welcome`);
         survey = await setQuestionAsl(store, b, ownerKeyOf(request), 'welcome', g.id);
       }
       return json(publicView(survey));
@@ -110,7 +110,7 @@ async function handle(request: Request): Promise<Response> {
     const mode = body.mode === 'camera' ? 'camera' : 'sample';
     const passcode = env('JUDGE_PASSCODE');
     if (mode === 'camera' && passcode && body.passcode !== passcode) {
-      throw new HttpError(403, 'passcode', 'Answering with your own camera needs the passcode from the submission form, for now. The signed sample works without it.');
+      throw new HttpError(403, 'passcode', 'The camera needs the passcode from the submission form.');
     }
     perVisitor(request, 'call', 12, 600);
     await perDay(store, 'calls', 400);
@@ -146,7 +146,7 @@ async function handle(request: Request): Promise<Response> {
       // The avatar signs one answer for the owner, so staff who prefer ASL can watch it.
       const body = await readJson<{ text?: string; surveyId?: string }>(request);
       await ownerSurvey(store, String(body.surveyId ?? ''), ownerKeyOf(request)).catch(async (err) => {
-        // The sample's made-up answers may be signed by anyone.
+        // The sample's fictional answers may be signed by anyone.
         if (String(body.surveyId) !== 'sample') throw err;
       });
       const text = String(body.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 2000);

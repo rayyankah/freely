@@ -50,7 +50,7 @@ describe('LiveCall', () => {
     const { call, said } = makeCall();
     call.stopSigning();
     vi.advanceTimersByTime(31_000);
-    expect(said.some((s) => s.startsWith('stopped: Sign-Speak did not send the last words'))).toBe(true);
+    expect(said.some((s) => s.startsWith("stopped: The last words didn't arrive"))).toBe(true);
     expect(said).toContain('failed');
   });
 
@@ -70,6 +70,6 @@ describe('LiveCall', () => {
   it('explains that the credit is used up', () => {
     const { said, get } = makeCall();
     get('error', { fatal: true, error: { type: 'invalid_request_error', code: 'insufficient_credits', message: 'x' } });
-    expect(said[0]).toContain('You can type your answer instead');
+    expect(said[0]).toContain('used up its signing time');
   });
 });

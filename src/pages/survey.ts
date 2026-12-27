@@ -1,5 +1,5 @@
 import { cluesIn, explain, type Clue } from '../../shared/clues.js';
-import { SAMPLE_ANSWERS, SAMPLE_SEEDS } from '../../shared/sample.js';
+import { SAMPLE_ANSWERS, SAMPLE_REPLY, SAMPLE_SEEDS } from '../../shared/sample.js';
 import type { Answer, PublicSurvey, Question } from '../../shared/types.js';
 import { api, ApiError } from '../api.js';
 import { aslPlayer } from '../asl.js';
@@ -15,10 +15,6 @@ type Step = { kind: 'intro' } | { kind: 'question'; index: number } | { kind: 'r
 
 interface Receipt {
   stored: Answer[];
-  /** False for the sample, which stores nothing on the server. */
-  kept: boolean;
-  /** Whether a video was read at all. Known only in this browser, and never sent. */
-  video: 'own' | 'sample' | 'none';
   /** How many people have answered, this one included. */
   count?: number;
 }
@@ -58,7 +54,7 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
   }
 
   function where(right?: Node, text = `${survey.org} · ${survey.title}`) {
-    return h('div', { class: 'survey-head' }, h('p', { class: 'org' }, text), right ?? null);
+    return h('div', { class: 'survey-head' }, h('p', { class: 'org' }, survey.sample ? h('span', { class: 'badge' }, 'Demo') : null, text), right ?? null);
   }
 
   function progress(index: number) {
@@ -120,27 +116,15 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
               'div',
               null,
               survey.intro ? h('p', null, survey.intro) : null,
-              survey.sample ? h('p', { class: 'note small' }, 'This is a sample. The library and its staff are made up.') : null,
               h(
                 'div',
                 { class: 'actions' },
-                h('button', { type: 'button', onclick: () => go({ kind: 'question', index: firstOpenIndex() }) }, Object.keys(drafts).length ? 'Go on where I stopped' : 'Start the survey'),
+                h('button', { type: 'button', onclick: () => go({ kind: 'question', index: firstOpenIndex() }) }, Object.keys(drafts).length ? 'Continue' : 'Start'),
                 h('span', { class: 'muted small' }, `${survey.questions.length} ${survey.questions.length === 1 ? 'question' : 'questions'}`),
               ),
-              h(
-                'ul',
-                { class: 'rules' },
-                h('li', null, `${survey.org} gets your words. It never gets your video, and nobody there sees your face.`),
-                h('li', null, `It can read nothing until it closes the survey, and only if at least ${survey.threshold} people have answered.`),
-                h(
-                  'li',
-                  null,
-                  'If you sign, your video goes to Sign-Speak, whose software reads ASL. Its terms let it use the video to improve that software. ',
-                  h('a', { href: '/how#privacy', 'data-link': true }, 'Where your video goes'),
-                ),
-              ),
+              h('p', { class: 'muted' }, `${survey.org} gets your words and never sees your video. `, h('a', { href: '/how', 'data-link': true }, 'Privacy')),
             )
-          : h('p', null, `${survey.org} is no longer collecting answers.`),
+          : h('p', null, `${survey.org} has stopped taking answers.`),
       ),
     );
   }
@@ -209,10 +193,10 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
         type: 'button',
         onclick: () => {
           if (answered(q) || q.optional) advance(index);
-          else replace(hint, 'Choose one of the answers first.');
+          else replace(hint, 'Choose an answer.');
         },
       },
-      'Next question',
+      'Next',
     );
     replace(box, group, hint, h('div', { class: 'actions' }, next, back(index)));
   }
@@ -227,11 +211,11 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
       h(
         'div',
         { class: 'ways' },
-        way('', 'Answer in ASL', `Sign-Speak reads your video. ${survey.org} never gets it.`, () => (cameraNotice.seen() ? startLive(q, index, box, 'camera') : beforeCamera(q, index, box))),
-        way('secondary', 'Type in English', '', () => written(q, index, box, true)),
-        sampleFor(q) ? way('quiet', 'Watch a sample answer', "If you have no camera or don't sign, Sign-Speak's avatar signs an answer for you.", () => startLive(q, index, box, 'sample')) : null,
+        way('', 'Answer in ASL', '', () => (cameraNotice.seen() ? startLive(q, index, box, 'camera') : beforeCamera(q, index, box))),
+        way('secondary', 'Type my answer', '', () => written(q, index, box, true)),
+        sampleFor(q) ? way('quiet', 'Watch a demo answer', '', () => startLive(q, index, box, 'sample')) : null,
       ),
-      h('details', { class: 'fold' }, h('summary', null, 'Sign without pressing buttons'), h('label', { class: 'check' }, hf, h('span', null, 'Start reading when I sign toward the camera, and stop when I rest my hands. Sign-Speak is still testing this.'))),
+      h('details', { class: 'fold' }, h('summary', null, 'Hands-free'), h('label', { class: 'check' }, hf, h('span', null, 'Start and stop by itself while I sign (beta)'))),
       h('div', { class: 'actions' }, back(index), skip(q, index)),
     );
   }
@@ -241,13 +225,13 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
     const go = h('button', { type: 'button', onclick: () => (cameraNotice.accept(), startLive(q, index, box, 'camera')) }, 'I agree, turn on my camera');
     replace(
       box,
-      h('h2', { class: 'qhead' }, 'Before your camera goes on'),
+      h('h2', { class: 'qhead' }, 'Where your video goes'),
       h(
         'ul',
         { class: 'rules' },
-        h('li', null, `Your video goes to Sign-Speak, whose software turns it into words. ${survey.org} never gets it, and Freely does not save it.`),
-        h('li', null, "Sign-Speak's terms let it use the video to improve and train its software. ", h('a', { href: 'https://www.sign-speak.com/legal/customer', target: '_blank', rel: 'noopener' }, "Read Sign-Speak's terms")),
-        h('li', null, 'Freely does not use your microphone.'),
+        h('li', null, `Sign-Speak turns your video into text. ${survey.org} never gets it, and Freely doesn't save it.`),
+        h('li', null, 'Sign-Speak may use the video to improve its software. ', h('a', { href: 'https://www.sign-speak.com/legal/customer', target: '_blank', rel: 'noopener' }, 'Terms')),
+        h('li', null, 'Your microphone stays off.'),
       ),
       h('div', { class: 'actions' }, go, h('button', { type: 'button', class: 'link', onclick: () => written(q, index, box, true) }, 'Type instead')),
     );
@@ -318,7 +302,7 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
             onclick: () => {
               const text = area.value.replace(/\s+/g, ' ').trim();
               if (!text) {
-                replace(hint, q.optional ? 'Write something, or go back and skip this question.' : 'Write your answer first.');
+                replace(hint, q.optional ? 'Write something, or go back and skip.' : 'Write your answer first.');
                 area.focus();
                 return;
               }
@@ -327,9 +311,9 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
               advance(index);
             },
           },
-          'Use these words',
+          'Save answer',
         ),
-        h('button', { type: 'button', class: 'link', onclick: () => ways(q, index, box) }, 'Answer another way'),
+        h('button', { type: 'button', class: 'link', onclick: () => ways(q, index, box) }, 'Back'),
       ),
     );
     if (focus) area.focus();
@@ -359,22 +343,20 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
           send.disabled = true;
           send.textContent = 'Sending…';
           try {
-            const used = survey.questions.filter(answered).map((q) => drafts[q.id].how);
             const r = await api.respond(survey.id, collect());
             if (survey.sample) sampleSent.add(r.stored);
             draftStore.clear(survey.id);
             drafts = {};
-            if (survey.sample) r.count = SAMPLE_SEEDS.length + sampleSent.get().length;
-            receipt = { ...r, video: used.includes('signed') ? 'own' : used.includes('sample') ? 'sample' : 'none' };
+            receipt = r;
             go({ kind: 'sent' });
           } catch (err) {
             send.disabled = false;
-            send.textContent = 'Send my answers';
+            send.textContent = 'Send';
             replace(error, h('div', { class: 'error' }, (err as ApiError).message));
           }
         },
       },
-      'Send my answers',
+      'Send',
     );
     const list = h(
         'ol',
@@ -388,7 +370,7 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
             'li',
             { class: 'with-action' },
             h('div', { class: 'q' }, q.text),
-            h('div', { class: 'a' }, value ? highlight(value, clues) : h('span', { class: 'muted' }, q.optional ? 'You skipped this one.' : 'Not answered yet')),
+            h('div', { class: 'a' }, value ? highlight(value, clues) : h('span', { class: 'muted' }, q.optional ? 'Skipped' : 'Not answered yet')),
             clues.length ? h('div', { class: 'why' }, ...explain(clues).map((t) => h('p', null, t))) : null,
             h('button', { type: 'button', class: 'link', 'aria-label': `${value ? 'Change' : 'Answer'} question ${i + 1}`, onclick: () => ((fromReview = true), go({ kind: 'question', index: i })) }, value ? 'Change' : 'Answer'),
           );
@@ -397,10 +379,10 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
     replace(
       main,
       where(),
-      h('h1', { class: 'qtext' }, `This is everything ${survey.org} will get`),
-      marked ? h('p', { class: 'lead' }, 'The marked words could tell them who you are. You can change them, or send them as they are.') : null,
+      h('h1', { class: 'qtext' }, 'Check and send'),
+      h('p', { class: 'lead' }, marked ? 'The marked words could give you away. You can change them or leave them.' : `${survey.org} gets exactly this.`),
       list,
-      missing.length ? h('p', null, missing.length === 1 ? 'One question still needs an answer.' : `${missing.length} questions still need an answer.`) : null,
+      missing.length ? h('p', null, missing.length === 1 ? 'One answer is missing.' : `${missing.length} answers are missing.`) : null,
       error,
       h('div', { class: 'actions' }, send, h('button', { type: 'button', class: 'link', onclick: () => go({ kind: 'question', index: survey.questions.length - 1 }) }, 'Back')),
     );
@@ -408,52 +390,84 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
 
   function sent() {
     if (!receipt) return intro();
-    const { stored, video, count } = receipt;
+    if (survey.sample) return demoEnd(receipt);
+    const { stored, count = 1 } = receipt;
     const words = stored.find((a) => a.text)?.text;
-    const signed = h('div');
-    const row = (a: Answer) => {
-      const q = survey.questions.find((x) => x.id === a.questionId);
-      return h('li', null, h('div', { class: 'q' }, q?.text ?? ''), h('div', { class: 'a' }, a.text ?? (typeof a.choice === 'number' ? q?.choices?.[a.choice] : '')));
-    };
-    const caption = video === 'none' ? null : h('p', { class: 'small' }, `${survey.org} got these words in place of ${video === 'own' ? 'your' : 'the'} video. Freely did not keep the video, and ${survey.org} cannot get it.`);
+    const need = survey.threshold - count;
     replace(
       main,
       where(),
-      h('h1', null, 'Your answers are sent'),
-      count ? h('p', { class: 'lead' }, waiting(count)) : null,
+      h('h1', null, 'Your answers are in'),
       h(
         'div',
         { class: 'receipt' },
-        words ? h('div', null, h('div', { class: 'wordtile' }, h('p', { class: words.length > 160 ? 'long' : '' }, words)), caption) : null,
+        words ? h('div', { class: 'wordtile' }, h('p', { class: words.length > 160 ? 'long' : '' }, words)) : null,
         h(
           'div',
           null,
-          h('h2', null, `What ${survey.org} got`),
-          h('ol', { class: 'review-list' }, ...stored.map(row)),
-          survey.sample
-            ? [
-                h('div', { class: 'actions' }, h('a', { href: '/s/sample/results', class: 'button', 'data-link': true }, 'See what the library sees')),
-                h('p', { class: 'small muted' }, 'This is the sample, so your answers stayed in this browser and the other people are made up.'),
-              ]
-            : copyRow('come-back', `Keep this link. If ${survey.org} replies, you will find the reply there.`, `${location.origin}/s/${survey.id}`),
+          h('div', { class: 'people', 'aria-hidden': 'true' }, ...Array.from({ length: Math.min(40, Math.max(count, survey.threshold)) }, (_, i) => h('i', { class: i < count - 1 ? 'on' : i === count - 1 ? 'on you' : '' }))),
+          h('p', { class: 'lead' }, count === 1 ? 'You are the first to answer.' : `${count} people have answered, including you.`),
+          h('p', null, need > 0 ? `${survey.org} can't open the answers until ${need} more ${need === 1 ? 'person answers' : 'people answer'}.` : `${survey.org} can read them once it closes the survey.`),
+          copyRow('come-back', 'The reply will be on this link', `${location.origin}/s/${survey.id}`),
         ),
       ),
-      signed,
     );
-    if (survey.sample && words && video !== 'none') {
-      api
-        .sign(words, survey.id)
-        .then((g) => signed.append(h('h2', null, 'Staff can watch your words in ASL'), aslPlayer({ generationId: g.generationId }, 'Your answer, signed by the avatar', { autoplay: true })))
-        .catch(() => undefined);
-    }
   }
 
-  /** What happens next, in numbers the person can see for themselves. */
-  function waiting(count: number): string {
-    const people = count === 1 ? 'You are the first person to answer.' : `${count} people have answered, and you are one of them.`;
-    const need = survey.threshold - count;
-    if (need > 0) return `${people} ${survey.org} can read nothing until at least ${need} more ${need === 1 ? 'person answers' : 'people answer'}.`;
-    return `${people} When ${survey.org} closes the survey, it can read the answers in random order, without names or dates.`;
+  /** The demo runs to the end of the story: the answer joins the others, and the library writes back. */
+  function demoEnd({ stored }: Receipt) {
+    const q = survey.questions.find((x) => x.kind === 'open')!;
+    const mine = stored.find((a) => a.questionId === q.id)?.text ?? '';
+    const own = h('li', null, mine);
+    const cards = SAMPLE_SEEDS.map((seed) => h('li', null, seed.find((a) => a.questionId === q.id)?.text ?? ''));
+    // Never first or last, so the eye has to look for it.
+    cards.splice(1 + (crypto.getRandomValues(new Uint32Array(1))[0] % (cards.length - 1)), 0, own);
+    const show = (on: boolean) => {
+      own.classList.toggle('mine', on);
+      find.textContent = on ? 'Hide mine' : 'Show mine';
+    };
+    const find = h('button', { type: 'button', class: 'link', onclick: () => show(!own.classList.contains('mine')) }, 'Hide mine');
+    const reply = survey.reply ?? SAMPLE_REPLY;
+    replace(
+      main,
+      where(),
+      h('h1', null, 'Your answers are in'),
+      h('p', { class: 'lead' }, `One of these is yours. ${hint(mine)}`),
+      h('p', { class: 'wall-q' }, q.text),
+      h('ul', { class: 'wall' }, ...cards),
+      find,
+      h(
+        'section',
+        { class: 'panel reply' },
+        h('h2', null, 'Then the library replies'),
+        h('div', { class: 'qgrid' }, aslPlayer(reply.asl, 'The reply, signed', { autoplay: false, hideMissing: true }), h('p', { class: 'said' }, reply.text)),
+      ),
+      h('div', { class: 'actions' }, h('a', { href: '/new', class: 'button', 'data-link': true }, 'Make your own survey'), h('a', { href: '/s/sample/results', class: 'button secondary', 'data-link': true }, "Open the library's page")),
+    );
+    show(true);
+    window.setTimeout(() => own.isConnected && show(false), 2600);
+    playInView(main.querySelector('.reply')!);
+  }
+
+  /** Says honestly what could still point to the person: nothing, or the words they chose to leave in. */
+  function hint(text: string): string {
+    const left = [...new Set(cluesIn(survey, text).map((c) => `"${c.text}"`))];
+    if (!left.length) return `${survey.org} can't tell which.`;
+    return left.length === 1 ? `The only hint is ${left[0]}.` : `The only hints are ${left.slice(0, -1).join(', ')} and ${left[left.length - 1]}.`;
+  }
+
+  /** Starts the signed reply when the person has scrolled to it, so nobody misses its beginning. */
+  function playInView(el: Element) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        const v = el.querySelector('video');
+        if (!v || !entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        void v.play().catch(() => undefined);
+      },
+      { threshold: [0.4, 0.6, 0.8] },
+    );
+    seen.observe(el);
   }
 
   /** The answer with its clues marked, so the person sees exactly which words are meant. */
@@ -474,7 +488,7 @@ export async function surveyPage(root: HTMLElement, params: Record<string, strin
     return h(
       'section',
       { class: 'panel reply' },
-      h('h2', null, `${survey.org} has replied`, isNew ? h('span', { class: 'badge' }, 'New') : null),
+      h('h2', null, `${survey.org} replied`, isNew ? h('span', { class: 'badge' }, 'New') : null),
       h('div', { class: 'qgrid' }, aslPlayer(reply.asl, 'The reply, signed', { autoplay: true, hideMissing: true }), h('p', null, reply.text)),
     );
   }

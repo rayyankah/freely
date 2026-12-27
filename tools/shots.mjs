@@ -12,34 +12,23 @@ const say = (text) => `const t=document.querySelector('textarea'); t.value=${JSO
 const click = (text) =>
   `const b=[...document.querySelectorAll('button,a')].find(x=>x.textContent.trim().startsWith(${JSON.stringify(text)})); if(!b) throw new Error('no button: '+${JSON.stringify(text)}); b.click(); return true`;
 const pick = (n = 0) => `document.querySelectorAll('input[type=radio]')[${n}].click(); return true`;
-const toQ2 = [click('Start the survey'), pick(3), click('Next question')];
-const toQ5 = [
-  ...toQ2,
-  click('Type in English'),
-  say('People talk over each other, so I miss what was decided.'),
-  click('Use these words'),
-  pick(1),
-  click('Next question'),
-  click('Type in English'),
-  say('Send the agenda a day early.'),
-  click('Use these words'),
-];
-const toReview = [...toQ5, click('Skip this question')];
+const toQ2 = [click('Start'), pick(2), click('Next')];
+const type = (text) => [click('Type'), say(text), click('Save answer')];
+const toReview = [...toQ2, ...type('People talk at the same time and I miss what was decided.'), ...type('Send the agenda a day early.')];
 
 const flows = [
   ['home', '/', []],
   ['survey-intro', '/s/sample', []],
-  ['q1-choice', '/s/sample', [click('Start the survey'), pick(0)]],
+  ['q1-choice', '/s/sample', [click('Start'), pick(0)]],
   ['q2-ways', '/s/sample', toQ2],
-  ['q2-typed', '/s/sample', [...toQ2, click('Type in English'), say('The interpreter cannot keep up when people talk over each other.')]],
+  ['q2-typed', '/s/sample', [...toQ2, click('Type'), say('The interpreter cannot keep up when people talk over each other.')]],
   ['q2-camera-notice', '/s/sample', [...toQ2, click('Answer in ASL')]],
   ['q2-no-camera', '/s/sample', [...toQ2, click('Answer in ASL'), click('I agree')]],
-  ['q5-optional', '/s/sample', toQ5],
   ['review', '/s/sample', toReview],
-  ['review-marked', '/s/sample', [...toQ2, click('Type in English'), say('I am the only Deaf person here, and Maria forgets to book my interpreter.'), click('Use these words'), pick(1), click('Next question'), click('Type in English'), say('Send the agenda a day early.'), click('Use these words'), click('Skip this question')]],
-  ['sent', '/s/sample', [...toReview, click('Send my answers')]],
-  ['sent-signed', '/how', [`sessionStorage.setItem('freely:draft:sample', JSON.stringify({q1:{choice:3},q2:{text:'People talk over each other, so I miss what was decided.',how:'signed',confirmed:true},q3:{choice:1},q4:{text:'Send the agenda a day early.',how:'signed',confirmed:true}})); setTimeout(()=>location.href='/s/sample#check',10); return true`, 'return true', 'return true', click('Send my answers')]],
-  ['reply', '/s/sample/results', [click('Post the reply'), click('See it as someone')]],
+  ['review-marked', '/s/sample', [...toQ2, ...type('I am the only Deaf person here, and Maria forgets to book my interpreter.'), ...type('Send the agenda a day early.')]],
+  ['sent', '/s/sample', [...toReview, click('Send')]],
+  ['sent-later', '/s/sample', [...toReview, click('Send'), 'return new Promise(r=>setTimeout(r,3800))']],
+  ['reply', '/s/sample/results', [click('Post the reply'), click('See the reply')]],
   ['results-sample', '/s/sample/results', []],
   ['how', '/how', []],
   ['new', '/new', []],
@@ -65,6 +54,13 @@ for (const [w, h, tag] of [
     }
     await b.wait(350);
     await b.shot(`tmp/shots/${name}-${tag}.jpg`);
+    if (process.env.FULL) {
+      const tall = await b.js('return document.documentElement.scrollHeight');
+      await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: Math.min(tall, 3000), deviceScaleFactor: 1, mobile: tag === 'phone' });
+      await b.wait(700);
+      await b.shot(`tmp/shots/${name}-${tag}-full.jpg`);
+      await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: tag === 'phone' });
+    }
     const over = await b.js('return document.documentElement.scrollWidth - document.documentElement.clientWidth');
     if (over > 0) console.log(tag, name, 'is', over, 'px too wide');
   }

@@ -10,7 +10,7 @@ export class CameraError extends Error {}
 
 export async function cameraSource(): Promise<SigningSource> {
   if (!navigator.mediaDevices?.getUserMedia) {
-    throw new CameraError('This browser cannot use a camera here. Use the signed sample, or type your answer.');
+    throw new CameraError("This browser can't use a camera here.");
   }
   let stream: MediaStream;
   try {
@@ -21,12 +21,12 @@ export async function cameraSource(): Promise<SigningSource> {
   } catch (err) {
     const name = (err as DOMException)?.name;
     if (name === 'NotAllowedError' || name === 'SecurityError') {
-      throw new CameraError('The camera was not allowed. You can allow it in the address bar and try again, use the signed sample, or type your answer.');
+      throw new CameraError('The camera is blocked. Allow it in the address bar, then try again.');
     }
     if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-      throw new CameraError('No camera was found. Use the signed sample, or type your answer.');
+      throw new CameraError('No camera was found.');
     }
-    throw new CameraError('The camera could not start. Close other apps that use it and try again, or type your answer.');
+    throw new CameraError("The camera couldn't start. Close other apps that use it, then try again.");
   }
   const track = stream.getVideoTracks()[0];
   return { track, preview: stream, stop: () => stream.getTracks().forEach((t) => t.stop()) };
@@ -51,7 +51,7 @@ export async function sampleSource(src: string): Promise<SampleSource> {
   video.crossOrigin = 'anonymous';
   await new Promise<void>((resolve, reject) => {
     video.onloadeddata = () => resolve();
-    video.onerror = () => reject(new Error('The signed sample could not be loaded.'));
+    video.onerror = () => reject(new Error("The demo answer couldn't be loaded."));
   });
   const canvas = document.createElement('canvas');
   canvas.width = 640;

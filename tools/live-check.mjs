@@ -13,13 +13,13 @@ const click = (text) =>
 await b.goto(base + '/', "document.querySelector('main h1')");
 await b.js('sessionStorage.clear(); localStorage.clear(); return true');
 await b.goto(base + '/s/sample', "document.querySelector('main h1')");
-await click('Start the survey');
+await click('Start');
 await b.wait(400);
-await b.js("document.querySelectorAll('input[type=radio]')[3].click(); return true");
-await click('Next question');
+await b.js("document.querySelectorAll('input[type=radio]')[2].click(); return true");
+await click('Next');
 await b.wait(600);
 const t0 = Date.now();
-await click('Watch a sample answer');
+await click('Watch a demo answer');
 let words = '';
 let shot = 0;
 for (let i = 0; i < 120; i++) {

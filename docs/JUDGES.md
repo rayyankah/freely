@@ -1,25 +1,25 @@
 # Five minutes with Freely
 
-**Freely makes anonymous surveys that Deaf people can answer in ASL.** The organisation gets the words, and nobody there sees the face.
+**Freely makes anonymous surveys that Deaf people can answer in ASL.** The organisation gets the words and never sees the video.
 
-## 1. Answer the sample survey (3 minutes)
+## 1. Answer the demo survey (3 minutes)
 
-1. Open the live link from the submission form and press **Answer the sample survey**, or choose an answer to the question on the start page. The library in it is made up.
-2. Question 1 is a choice. Question 2 is open: press **Answer in ASL**.
-   - The first time, the page says who gets your video and asks you to agree. Then the camera turns on. The microphone never does. Press **Start signing**, sign an answer, and press **Done signing**. The words appear while you sign.
-   - If you opened the link from the submission form, the camera works at once. If the page asks for a passcode, it is in that form too. It keeps strangers from using up the reading credit.
-   - If you have no camera, press **Watch a sample answer**. Sign-Speak's avatar signs an answer into the same live call, and you watch it become words.
-3. Check the words. Change any word, press **Sign it again**, or press **Watch these words in ASL** to have the avatar sign them to you. Then press **Use these words**, and the camera goes off.
-4. Answer the rest. The summary marks words that could tell the library who you are. To see it, write "interpreter" or a name in an answer. Change the words or leave them, and press **Send my answers**.
-5. The next page shows your words where your video would have been, everything the library got, and how many people have answered.
+1. Open the live link from the submission form and press **Try the demo**. The survey has three questions and belongs to a fictional library.
+2. Question 1 is a choice. On question 2, press **Answer in ASL**.
+   - The page says where your video goes and asks you to agree. Then the camera turns on, and the microphone stays off. Press **Start signing**, sign an answer, and press **Done signing**. The words appear while you sign.
+   - The link from the submission form opens the camera at once. If the page asks for a passcode, it is in that form too. It keeps strangers from using up the reading credit.
+   - Without a camera, press **Watch a demo answer**. Sign-Speak's avatar signs into the same live call, and IRIS 5 reads it.
+3. Check the words. You can change them, press **Sign again**, or press **Watch it in ASL** to have the avatar sign them back. Then press **Save answer**, and the camera goes off.
+4. After question 3 you see your answers once more. Freely marks words that could tell the library who you are, such as "interpreter" or a name. Change them or leave them, and press **Send**.
+5. You see your answer among the six others. The mark on it goes away, and nothing on the page shows which one is yours. Below it, the library replies in ASL.
 
-## 2. See what the organisation sees (1 minute)
+## 2. See the library's page (1 minute)
 
-Press **See what the library sees**. Six made-up answers and yours are mixed together in random order, with no times and nothing that shows whether an answer was signed or typed. Question 5 stays hidden, because fewer than five people answered it. Press **Watch in ASL** on any answer to see it signed by the avatar. At the bottom, press **Post the reply** and then **See it as someone who answered**.
+Press **Open the library's page**. The answers have no dates, and nothing shows whether one was signed or typed. **Watch in ASL** has the avatar sign any answer. At the bottom you can write a different reply, press **Post the reply** and then **See the reply**.
 
 ## 3. Make your own survey (1 minute)
 
-Press **Make a survey**, say who is asking, choose one of the ready-made surveys or write your own questions, and press **Make the survey**. You get a link and a QR code to send out. Scan the code with your phone and answer: the count on the first screen goes up by itself. The avatar signs the questions by itself. You can't read anything until enough people have answered and you press **Close the survey and read the answers**. After that, you can reply to everyone.
+Press **Make a survey**, fill in your organisation, choose a ready-made survey or write your own questions, and press **Make the survey**. You get a link and a QR code. Scan the code with your phone and answer: the count on the first screen goes up. The avatar signs the questions within about a minute. You can read the answers after enough people have answered and you press **Close and read answers**.
 
 ## What to look for in the code
 
@@ -27,5 +27,5 @@ Press **Make a survey**, say who is asking, choose one of the ready-made surveys
 - `shared/rules.ts`: the rules that keep answers anonymous, with tests in `tests/rules.test.ts`.
 - `shared/clues.ts`: the plain rules that find words that could name a person. They run in the browser.
 - `tests/app.test.ts`: tries to find out who wrote an answer by reading the results before and after it.
-- `server/app.ts`: the server mints a client secret per call; the secret key never reaches the browser, and the video never reaches the server.
+- `server/app.ts`: the server asks for a client secret per call. The secret key never reaches the browser, and the video never reaches the server.
 - `tools/flow-check.mjs`: walks through the whole job in a browser and checks what each screen does.

@@ -21,13 +21,16 @@ export async function aslUrl(ref: AslRef | undefined, onWait?: (seconds: number)
   }
 }
 
+/** The avatar signs faster than most people do. At this rate its 40 frames a second still look smooth. */
+const CALM = 0.75;
+
 /**
- * A signed clip with the controls signers asked for in ASL survey studies: play again and slower.
+ * A signed clip with the controls signers asked for in ASL survey studies: play again and another speed.
  * The written text is always shown next to it, so the clip is never the only way to get the question.
  */
-export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autoplay?: boolean; loop?: boolean; hideMissing?: boolean } = {}): HTMLElement {
+export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autoplay?: boolean; loop?: boolean; hideMissing?: boolean; plain?: boolean } = {}): HTMLElement {
   const box = h('div', { class: 'asl' });
-  const status = h('p', { class: 'asl-status', role: 'status' }, 'Loading the signed version…');
+  const status = h('p', { class: 'asl-status', role: 'status' }, 'Loading…');
   box.append(status);
   // Without a clip the box shrinks to one line, so the written text takes the space.
   const missing = (text: string) => {
@@ -36,12 +39,12 @@ export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autopl
     if (opts.hideMissing) box.hidden = true;
   };
   if (!ref) {
-    missing('There is no signed version of this yet.');
+    missing('Not signed yet.');
     return box;
   }
-  void aslUrl(ref, (s) => (status.textContent = `The avatar is getting ready to sign this… ${Math.round(s)} s`)).then((url) => {
+  void aslUrl(ref, (s) => (status.textContent = `Making the ASL version… ${Math.round(s)} s`)).then((url) => {
     if (!url) {
-      missing('The signed version is not available right now.');
+      missing('The ASL version is not available right now.');
       return;
     }
     const video = h('video', {
@@ -54,31 +57,32 @@ export function aslPlayer(ref: AslRef | undefined, label: string, opts: { autopl
       'aria-label': label,
     }) as HTMLVideoElement;
     video.muted = true;
+    video.defaultPlaybackRate = CALM;
+    video.playbackRate = CALM;
     video.addEventListener('error', () => {
-      missing('The signed version is not available right now.');
+      missing('The ASL version is not available right now.');
       video.remove();
       controls.remove();
       box.prepend(status);
     });
-    const again = h('button', { type: 'button', class: 'quiet small', onclick: () => ((video.currentTime = 0), void video.play()) }, 'Play again');
-    const slow = h(
+    const again = h('button', { type: 'button', class: 'quiet small', onclick: () => ((video.currentTime = 0), void video.play()) }, 'Replay');
+    const speed = h(
       'button',
       {
         type: 'button',
         class: 'quiet small',
-        'aria-pressed': 'false',
         onclick: () => {
-          const slower = video.playbackRate === 1;
-          video.playbackRate = slower ? 0.75 : 1;
-          slow.setAttribute('aria-pressed', String(slower));
-          slow.textContent = slower ? 'Normal speed' : 'Slower';
+          const faster = video.playbackRate !== 1;
+          video.playbackRate = faster ? 1 : CALM;
+          speed.textContent = faster ? 'Slower' : 'Faster';
         },
       },
-      'Slower',
+      'Faster',
     );
-    const controls = h('div', { class: 'asl-controls' }, again, slow);
+    const controls = h('div', { class: 'asl-controls' }, again, speed);
     status.remove();
-    box.append(video, controls);
-  }).catch(() => missing('The signed version is not available right now.'));
+    box.append(video);
+    if (!opts.plain) box.append(controls);
+  }).catch(() => missing('The ASL version is not available right now.'));
   return box;
 }

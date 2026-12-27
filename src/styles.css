@@ -8,8 +8,10 @@
   --line: #c3c8da;
   --ink: #11152b;
   --muted: #4c526c;
-  /* The blue behind the signing. It is the avatar's backdrop too (server/signspeak.ts), and the only strong colour. */
+  /* The only strong colour. */
   --stage: #1b2a6b;
+  /* The studio grey behind the signer (server/signspeak.ts). */
+  --studio: #9a9f9c;
   --accent: #1b2a6b;
   --accent-dark: #101a4a;
   --accent-ink: #ffffff;
@@ -271,6 +273,15 @@ button:disabled {
 }
 
 /* Home */
+.asl video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 628 / 512;
+  object-fit: cover;
+  background: var(--studio);
+}
+
+
 .hero {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
@@ -279,27 +290,50 @@ button:disabled {
 }
 
 .try {
-  background: var(--stage);
-  color: #fff;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 24px;
+  overflow: hidden;
+}
+
+.try .asl {
+  border-radius: 0;
+}
+
+.try-body {
+  padding: 16px 20px 20px;
+}
+
+.reply .qgrid {
+  align-items: center;
+}
+
+/* The whole signer stays in the picture, and the answers stay on the screen of a laptop. */
+@media (min-width: 821px) {
+  .asl video {
+    height: min(430px, calc(100vh - 300px));
+    min-height: 260px;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+
+  .try .asl video {
+    height: min(330px, calc(100vh - 400px));
+    min-height: 240px;
+  }
+
+  .swap .asl video {
+    height: auto;
+    aspect-ratio: 628 / 512;
+  }
+}
+
+.choices.two-up {
+  grid-template-columns: 1fr 1fr;
 }
 
 .try h2 {
   font-size: 24px;
   margin: 0 0 16px;
-}
-
-.try > p {
-  margin-bottom: 8px;
-}
-
-.try .asl {
-  margin-bottom: 14px;
-}
-
-.try :focus-visible {
-  outline-color: var(--mark);
 }
 
 .swap {
@@ -309,8 +343,19 @@ button:disabled {
   margin-top: 64px;
 }
 
-.swap h2 {
-  grid-column: 1 / -1;
+.swap figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.swap figcaption {
+  font-weight: 700;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.swap .wordtile {
+  aspect-ratio: 628 / 512;
 }
 
 .starters {
@@ -360,6 +405,11 @@ button.choice:hover {
   margin-bottom: 20px;
 }
 
+.survey-head .badge {
+  margin-right: 10px;
+  font-weight: 700;
+}
+
 .survey-head .org {
   color: var(--muted);
   font-size: 17px;
@@ -404,14 +454,12 @@ button.choice:hover {
   min-height: 120px;
 }
 
-.asl video,
-.cam video,
-.avatar video {
+.cam video {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: contain;
-  background: var(--stage);
+  background: var(--studio);
 }
 
 .asl-status {
@@ -574,6 +622,69 @@ h2:focus {
   font-size: 20px;
 }
 
+/* The end of the demo: the answer among the others. */
+.wall-q {
+  font-weight: 700;
+  margin: 24px 0 10px;
+}
+
+.wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 3 260px;
+  column-gap: 14px;
+}
+
+.wall li {
+  break-inside: avoid;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  font-size: 19px;
+  line-height: 1.4;
+  transition: background-color 900ms ease, border-color 900ms ease, color 900ms ease;
+}
+
+.wall li.mine {
+  background: var(--stage);
+  border-color: var(--stage);
+  color: #fff;
+}
+
+.wall + button {
+  margin-bottom: 28px;
+}
+
+.said {
+  font-size: clamp(20px, 2.2vw, 27px);
+  line-height: 1.4;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.people i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+
+.people i.on {
+  background: var(--line);
+}
+
+.people i.you {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 /* The picture of the person, with their words where the face would be. */
 .wordtile {
   background: var(--stage);
@@ -613,58 +724,6 @@ mark {
   margin-top: 0;
 }
 
-/* Before the camera picture arrives there is nothing to show in the first column. */
-.live:has(> .cam:empty) {
-  grid-template-columns: minmax(0, 660px);
-  gap: 0;
-}
-
-.qgrid.signing {
-  grid-template-columns: 1fr;
-}
-
-.qgrid.signing > .asl {
-  display: none;
-}
-
-.cam {
-  position: relative;
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--stage);
-}
-
-.cam video.mirror {
-  transform: scaleX(-1);
-}
-
-.cam .tag {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  background: rgba(10, 15, 45, 0.82);
-  color: #fff;
-  font-size: 15px;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.gone {
-  border-radius: var(--radius);
-  aspect-ratio: 4 / 3;
-  display: grid;
-  align-content: center;
-  text-align: center;
-  padding: 20px;
-  color: #f2efe8;
-  background: #4a4842;
-  font-size: 20px;
-}
-
-.gone p {
-  margin: 0 0 6px;
-}
-
 .state {
   display: flex;
   align-items: center;
@@ -683,6 +742,12 @@ mark {
 
 .dot.on {
   background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall li {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1079,7 +1144,6 @@ label.field {
   .share {
     grid-template-columns: 1fr;
   }
-  .swap .tile,
   .receipt .wordtile {
     aspect-ratio: auto;
     min-height: 150px;
@@ -1117,4 +1181,10 @@ label.field {
   .panel {
     padding: 18px;
   }
+}
+
+textarea.qtext {
+  min-height: 0;
+  resize: none;
+  overflow: hidden;
 }

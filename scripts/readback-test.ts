@@ -5,6 +5,7 @@
 //   npm run readback -- iris.5.gaze   another model
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { AVATAR, AVATAR_MODEL } from '../server/signspeak.js';
 import { keyFacts, translateFile, wordRecall, generateToFile } from './lib.js';
 
 const model = process.argv.find((a) => a.startsWith('iris.')) ?? 'iris.5.view';
@@ -32,7 +33,7 @@ export const CASES: { text: string; keys: string[] }[] = [
   { text: 'Please hire more Deaf staff.', keys: ['hire', 'deaf', 'staff'] },
 ];
 
-const clips = join(process.cwd(), 'tmp', 'readback');
+const clips = join(process.cwd(), 'tmp', `readback-${AVATAR}`);
 mkdirSync(clips, { recursive: true });
 mkdirSync(join(process.cwd(), 'results'), { recursive: true });
 
@@ -42,7 +43,7 @@ async function run(i: number) {
   const clip = join(clips, `case-${String(i + 1).padStart(2, '0')}.mp4`);
   const metaPath = clip.replace(/\.mp4$/, '.json');
   if (!existsSync(clip)) {
-    const { generation, bytes } = await generateToFile(c.text, `freely-readback-${i + 1}`);
+    const { generation, bytes } = await generateToFile(c.text, `freely-readback-${AVATAR}-solid-${i + 1}`);
     writeFileSync(clip, bytes);
     writeFileSync(metaPath, JSON.stringify({ generation_id: generation.id }));
   }
@@ -82,7 +83,7 @@ const recall = rows.reduce((n, r) => n + r.word_recall, 0) / rows.length;
 const summary = {
   date: new Date().toISOString().slice(0, 10),
   model,
-  signer: "Sign-Speak's avatar (slg.3.md, v2-subject-2), not a person",
+  signer: `Sign-Speak's avatar (${AVATAR_MODEL}, ${AVATAR}), not a person`,
   cases: rows.length,
   answers_with_every_key_word: allKept,
   key_words_kept: `${keyKept} of ${keyTotal}`,

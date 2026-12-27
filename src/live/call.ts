@@ -66,7 +66,7 @@ export class LiveCall {
       }
     };
     dc.onclose = () => {
-      if (!this.closed) this.end('The live call ended.');
+      if (!this.closed) this.end('The call ended.');
     };
     // Sign-Speak reads audio from the first media section and video from the second, so an
     // empty audio section comes first. No microphone is ever opened.
@@ -76,7 +76,7 @@ export class LiveCall {
       if (e.track.kind === 'video') this.remote = e.streams[0] ?? new MediaStream([e.track]);
     };
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed') this.fail('The connection to Sign-Speak failed. A network or firewall may be blocking live video. You can type your answer instead.');
+      if (pc.connectionState === 'failed') this.fail('The connection failed. Your network may be blocking live video.');
     };
     pc.onicecandidate = ({ candidate }) => {
       this.pendingCandidates.push(candidate);
@@ -94,12 +94,12 @@ export class LiveCall {
         body: pc.localDescription?.sdp ?? '',
       });
     } catch {
-      return this.fail('Freely could not reach Sign-Speak. Check your connection, or type your answer instead.');
+      return this.fail("Sign-Speak couldn't be reached. Check your connection.");
     }
     if (res.status !== 201) {
       const body = (await res.json().catch(() => ({}))) as { error?: { code?: string; message?: string } };
       const code = body.error?.code ?? String(res.status);
-      if (res.status === 503) return this.fail('Sign-Speak is busy right now. Please try again in a minute, or type your answer.', code);
+      if (res.status === 503) return this.fail('Sign-Speak is busy. Try again in a minute.', code);
       return this.fail(`Sign-Speak did not open the call (${code}). Please try again, or type your answer.`, code);
     }
     const location = res.headers.get('location');
@@ -202,18 +202,18 @@ export class LiveCall {
         const e = (ev.error ?? {}) as { code?: string; message?: string };
         const fatal = Boolean(ev.fatal);
         const said: Record<string, string> = {
-          quota_exceeded: 'Freely has used its Sign-Speak allowance for now. You can type your answer instead.',
-          insufficient_credits: 'Freely has used up its Sign-Speak credit for now. You can type your answer instead.',
-          waiting_timeout: 'The queue for a live reading was too long. Please try again later, or type your answer.',
-          session_expired: 'The live call reached its time limit. Start it again to go on.',
+          quota_exceeded: 'Freely has used up its signing time for now.',
+          insufficient_credits: 'Freely has used up its signing time for now.',
+          waiting_timeout: 'Sign-Speak is too busy right now. Try again later.',
+          session_expired: 'The call reached its time limit.',
         };
-        const message = said[e.code ?? ''] ?? (fatal ? `The live call stopped (${e.code ?? 'error'}). Please start it again.` : '');
+        const message = said[e.code ?? ''] ?? (fatal ? `The call stopped (${e.code ?? 'error'}).` : '');
         if (fatal) this.fail(message, e.code);
         else if (message) this.on.error(message, false, e.code);
         break;
       }
       case 'session.ended':
-        if (!this.closed) this.end(ev.reason === 'hung_up' ? '' : 'The live call ended.');
+        if (!this.closed) this.end(ev.reason === 'hung_up' ? '' : 'The call ended.');
         break;
     }
   }
@@ -241,7 +241,7 @@ export class LiveCall {
     this.lastWords = window.setTimeout(() => {
       // Words that were already read are worth keeping: the person checks them anyway.
       if (!this.transcript.isEmpty()) this.on.state('ready');
-      else this.fail('Sign-Speak did not send the last words. Please try again, or type your answer.', 'no_final');
+      else this.fail("The last words didn't arrive.", 'no_final');
     }, 30_000);
   }
 

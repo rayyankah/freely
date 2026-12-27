@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { buildResults, resultsCsv } from '../../shared/rules.js';
-import { SAMPLE, SAMPLE_SEEDS } from '../../shared/sample.js';
+import { SAMPLE, SAMPLE_REPLY, SAMPLE_SEEDS } from '../../shared/sample.js';
 import type { PublicSurvey, QuestionResult, Reply, Results } from '../../shared/types.js';
 import { api, ApiError } from '../api.js';
 import { aslPlayer } from '../asl.js';
@@ -40,7 +40,7 @@ export async function resultsPage(root: HTMLElement, params: Record<string, stri
   let results: Results;
   const load = async (): Promise<Results> => (isSample ? buildResults({ ...SAMPLE, status: 'closed' }, [...SAMPLE_SEEDS, ...sampleSent.get()], shuffle) : api.results(id, key));
   try {
-    if (!isSample && !key) throw new ApiError(403, 'not_owner', 'This page needs the private link you got when the survey was made.');
+    if (!isSample && !key) throw new ApiError(403, 'not_owner', 'Open this page with your private link.');
     survey = isSample ? { ...SAMPLE, reply: sampleReply.get() } : await api.owner(id, key!);
     results = await load();
   } catch (err) {
@@ -50,13 +50,12 @@ export async function resultsPage(root: HTMLElement, params: Record<string, stri
   document.title = `Results: ${survey.title} · Freely`;
 
   const draw = () => {
-    const head = [h('div', { class: 'survey-head' }, h('p', { class: 'org' }, `${survey.org} · the organisation's page`)), h('h1', null, survey.title)];
+    const head = [h('div', { class: 'survey-head' }, h('p', { class: 'org' }, isSample ? h('span', { class: 'badge' }, 'Demo') : null, `${survey.org} · Results`)), h('h1', null, survey.title)];
     if (results.locked) replace(main, ...head, survey.status === 'open' ? share(survey) : null, locked(results), settings(survey, key!));
     else {
       replace(
         main,
         ...head,
-        isSample ? h('p', { class: 'note small' }, sampleNote(sampleSent.get().length)) : null,
         answersView(survey, key)(results),
         replyForm(survey, key),
         key ? settings(survey, key) : null,
@@ -79,8 +78,8 @@ export async function resultsPage(root: HTMLElement, params: Record<string, stri
     const problem = h('p', { class: 'small', role: 'alert' });
     const run = (open: boolean) => () => setOpen(open).catch((err) => replace(problem, (err as Error).message));
     const ask = () => {
-      const yes = h('button', { type: 'button', onclick: run(false) }, 'Yes, close it and show the answers');
-      replace(box, h('p', null, h('strong', null, 'Nobody can answer after this, and you cannot open the survey again.')), h('div', { class: 'actions' }, yes, h('button', { type: 'button', class: 'link', onclick: first }, 'Not yet')));
+      const yes = h('button', { type: 'button', onclick: run(false) }, 'Close it');
+      replace(box, h('p', null, h('strong', null, 'This ends the survey for good.')), h('div', { class: 'actions' }, yes, h('button', { type: 'button', class: 'link', onclick: first }, 'Not yet')));
       yes.focus();
     };
     const first = () =>
@@ -88,17 +87,16 @@ export async function resultsPage(root: HTMLElement, params: Record<string, stri
         box,
         r.open
           ? [
-              h('div', { class: 'actions' }, h('button', { type: 'button', disabled: !enough, onclick: ask }, 'Close the survey and read the answers')),
+              h('div', { class: 'actions' }, h('button', { type: 'button', disabled: !enough, onclick: ask }, 'Close and read answers')),
               h(
                 'p',
                 { class: 'small' },
-                enough ? 'Wait until everyone has had time to answer. ' : `This works after ${r.threshold} people have answered. `,
-                'You see all the answers at once, when the survey is over. If you could look earlier, you would see whose answer came last.',
+                enough ? 'Wait until everyone has had time to answer.' : `You can open the answers after ${r.threshold} people have answered.`,
               ),
             ]
           : [
-              h('p', null, `You closed this survey before ${r.threshold} people had answered, so nobody can read the answers. You can go on collecting.`),
-              h('div', { class: 'actions' }, h('button', { type: 'button', onclick: run(true) }, 'Collect answers again')),
+              h('p', null, `Fewer than ${r.threshold} people answered, so the answers stay hidden.`),
+              h('div', { class: 'actions' }, h('button', { type: 'button', onclick: run(true) }, 'Reopen the survey')),
             ],
       );
     first();
@@ -130,13 +128,6 @@ export async function resultsPage(root: HTMLElement, params: Record<string, stri
   return () => window.clearInterval(timer);
 }
 
-function sampleNote(yours: number): string {
-  const who = !yours
-    ? 'This is a sample, and these six people are made up. If you answer the sample survey, your answers appear here too.'
-    : `This is a sample. Six of these people are made up, and your ${yours === 1 ? 'answers are' : `${yours} sets of answers are`} mixed in with theirs.`;
-  return `${who} In a real survey, the library could read this only after closing it.`;
-}
-
 function csvButton(results: Results, title: string): HTMLElement {
   const save = () => {
     const blob = new Blob([resultsCsv(results)], { type: 'text/csv;charset=utf-8' });
@@ -145,7 +136,7 @@ function csvButton(results: Results, title: string): HTMLElement {
     a.click();
     a.remove();
   };
-  return h('button', { type: 'button', class: 'link', onclick: save }, 'Download as a spreadsheet (CSV)');
+  return h('button', { type: 'button', class: 'link', onclick: save }, 'Download (CSV)');
 }
 
 /** Makes the block of answers for a survey. Any answer can be watched in ASL, signed by the avatar. */
@@ -154,7 +145,7 @@ function answersView(survey: Survey, key: string | undefined) {
     h(
       'section',
       null,
-      h('p', { class: 'muted' }, `${r.count} people answered. The order is random, and there are no dates.`),
+      h('p', { class: 'muted' }, `${r.count} people answered. The order is random.`),
       ...r.questions.map((q) => questionBlock(q, r.threshold)),
       csvButton(r, survey.title),
     );
@@ -162,7 +153,7 @@ function answersView(survey: Survey, key: string | undefined) {
   function questionBlock(q: QuestionResult, threshold: number) {
     const head = h('h2', { class: 'qhead' }, q.text);
     if (q.hidden) {
-      return h('div', { class: 'block' }, head, h('p', { class: 'note' }, `Only ${q.total} ${q.total === 1 ? 'person' : 'people'} answered this one, so the answers stay hidden. It takes ${threshold}.`));
+      return h('div', { class: 'block' }, head, h('p', { class: 'note' }, `Hidden, because only ${q.total} ${q.total === 1 ? 'person' : 'people'} answered. It takes ${threshold}.`));
     }
     if (q.kind === 'choice') {
       const total = Math.max(1, q.total);
@@ -191,7 +182,7 @@ function answersView(survey: Survey, key: string | undefined) {
         class: 'link',
         onclick: async () => {
           btn.disabled = true;
-          btn.textContent = 'Asking the avatar…';
+          btn.textContent = 'Making the ASL version…';
           try {
             const g = await api.sign(text, survey.id, key);
             replace(slot, aslPlayer({ generationId: g.generationId }, 'This answer, signed by the avatar', { autoplay: true }));
@@ -242,7 +233,7 @@ function share(survey: Survey): HTMLElement {
   qr.make();
   const qrBox = h('div', { class: 'qr', 'aria-label': 'QR code for the survey link', role: 'img' });
   qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  const invitation = `${survey.org} wants to know what you think: ${survey.title}.\n\nYou can answer in ASL or in English. If you sign, we get your words and never your video. We can read nothing until at least ${survey.threshold} people have answered and we have closed the survey.\n\n${link}`;
+  const invitation = `${survey.title}\n\nThis survey is anonymous. You can answer in ASL or in English. If you sign, we get your words and never see your video.\n\n${link}\n\n${survey.org}`;
   const posterQr = qrBox.cloneNode(true) as HTMLElement;
   return h(
     'section',
@@ -250,12 +241,12 @@ function share(survey: Survey): HTMLElement {
     h(
       'div',
       null,
-      copyRow('share', 'Send this link to the people you want to ask', link, true),
-      h('details', { class: 'fold' }, h('summary', null, 'A message you can send with it'), copyRow('invitation', 'Message', invitation, false, true)),
+      copyRow('share', 'Share this link', link, true),
+      h('details', { class: 'fold' }, h('summary', null, 'Message to send with it'), copyRow('invitation', 'Message', invitation, false, true)),
       h(
         'div',
         { class: 'actions' },
-        h('a', { href: link, target: '_blank', rel: 'noopener', class: 'button secondary' }, 'Open it as someone answering'),
+        h('a', { href: link, target: '_blank', rel: 'noopener', class: 'button secondary' }, 'Preview'),
         h('button', { type: 'button', class: 'link', onclick: () => window.print() }, 'Print a poster'),
       ),
     ),
@@ -266,7 +257,7 @@ function share(survey: Survey): HTMLElement {
       { class: 'poster', 'aria-hidden': 'true' },
       h('p', { class: 'poster-org' }, survey.org),
       h('p', { class: 'poster-title' }, survey.title),
-      h('p', null, 'Answer in ASL or in English. We get your words and never your video.'),
+      h('p', null, 'Answer in ASL or in English. We get your words and never see your video.'),
       posterQr,
       h('p', { class: 'poster-link' }, link.replace(/^https?:\/\//, '')),
     ),
@@ -275,7 +266,7 @@ function share(survey: Survey): HTMLElement {
 
 function replyForm(survey: Survey, key: string | undefined): HTMLElement {
   const text = h('textarea', { id: 'reply', maxlength: 600 }) as HTMLTextAreaElement;
-  text.value = survey.reply?.text ?? (key ? '' : 'Thank you for your answers. From January, one person will speak at a time, and we will send the agenda one day early.');
+  text.value = survey.reply?.text ?? (key ? '' : SAMPLE_REPLY.text);
   const see = h('div');
   const post = doing('Post the reply', 'Posting…', '', async () => {
     const words = text.value.replace(/\s+/g, ' ').trim();
@@ -283,22 +274,23 @@ function replyForm(survey: Survey, key: string | undefined): HTMLElement {
     if (key) await api.reply(survey.id, key, words);
     else {
       const reply: Reply = { text: words };
-      const g = await api.sign(words, survey.id).catch(() => null);
+      const g = words === SAMPLE_REPLY.text ? null : await api.sign(words, survey.id).catch(() => null);
+      if (words === SAMPLE_REPLY.text) reply.asl = SAMPLE_REPLY.asl;
       if (g) reply.asl = { generationId: g.generationId };
       sampleReply.set(reply);
     }
     replace(
       see,
-      key ? copyRow('tell', 'Tell people that you replied', `We read your answers to "${survey.title}". You can see our reply, in English and in ASL, here: ${location.origin}/s/${survey.id}`, false, true) : null,
-      h('p', { class: 'small' }, h('a', { href: `/s/${survey.id}`, 'data-link': true }, 'See it as someone who answered')),
+      key ? copyRow('tell', 'Tell people you replied', `We read your answers to "${survey.title}". Our reply is here, in English and ASL: ${location.origin}/s/${survey.id}`, false, true) : null,
+      h('p', { class: 'small' }, h('a', { href: `/s/${survey.id}`, 'data-link': true }, 'See the reply')),
     );
-    return 'The reply is on the survey link now.';
+    return 'Posted.';
   });
   return h(
     'section',
     { class: 'block' },
-    h('h2', { class: 'qhead' }, h('label', { for: 'reply' }, 'Reply to everyone who answered')),
-    h('p', { class: 'field-hint' }, 'Say what you heard and what you will change. They see it on the same survey link, in English and signed by the avatar.'),
+    h('h2', { class: 'qhead' }, h('label', { for: 'reply' }, 'Reply to everyone')),
+    h('p', { class: 'field-hint' }, 'It appears on the survey link, in English and ASL.'),
     text,
     post,
     see,
@@ -314,13 +306,12 @@ function settings(survey: Survey, key: string): HTMLElement {
       ? null
       : [
           h('h2', { class: 'qhead' }, 'Questions in ASL'),
-          h('p', { class: 'field-hint' }, "Sign-Speak's avatar can sign the introduction, the questions and the choices, so nobody has to read them in English."),
-          doing('Have the avatar sign the survey', 'Asking the avatar…', 'secondary', async () => {
+          doing('Add the ASL version', 'Making the ASL version…', 'secondary', async () => {
             await api.signQuestions(survey.id, key);
-            return 'The avatar is signing. Each part appears in the survey as soon as it is ready.';
+            return 'It will be in the survey in about a minute.';
           }),
         ],
-    copyRow('owner-link', 'Your private link to this page', `${location.origin}/s/${survey.id}/results#key=${key}`),
-    h('p', { class: 'small muted' }, 'Save it. There is no account, so this link is the only way back from another browser, and anyone who has it can read the answers.'),
+    copyRow('owner-link', 'Your private link', `${location.origin}/s/${survey.id}/results#key=${key}`),
+    h('p', { class: 'small muted' }, "Save this link. It's the only way back to this page, and anyone who has it can read the answers."),
   );
 }

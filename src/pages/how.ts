@@ -2,72 +2,37 @@ import { h } from '../dom.js';
 import { page, REPO } from '../layout.js';
 
 export function howPage(root: HTMLElement): void {
-  document.title = 'How Freely works · Freely';
-  const section = (title: string, id: string | undefined, ...body: (Node | string)[]) => h('section', { class: 'section', id }, h('h2', null, title), ...body);
-  const list = (tag: 'ul' | 'ol', ...items: string[]) => h(tag, { class: 'rules' }, ...items.map((t) => h('li', null, t)));
+  document.title = 'Privacy · Freely';
+  const link = (href: string, text: string) => h('a', { href }, text);
+  const section = (title: string, id: string, ...items: (Node | string)[][]) => h('section', { class: 'section', id }, h('h2', null, title), h('ul', { class: 'rules' }, ...items.map((i) => h('li', null, ...i))));
   page(
     root,
-    h('h1', null, 'How Freely works'),
-    h('p', { class: 'lead' }, 'Your signing becomes written words before anyone at the organisation sees it.'),
+    h('h1', null, 'Privacy'),
     section(
-      'What happens to one answer',
-      undefined,
-      list(
-        'ol',
-        'You see each question and its choices in English and, where the avatar has signed them, in ASL.',
-        'When you choose to answer in ASL, Freely first tells you who gets your video. If you agree, your browser turns on the camera. Freely never uses the microphone.',
-        'Your video goes from your browser to Sign-Speak in a live call. Its IRIS 5 model reads the signing, and the words appear while you sign.',
-        'You check the words. You can change them, sign again, or watch the avatar sign them back to you.',
-        'When you press "Use these words", the camera goes off.',
-        'You see everything together once more, with a mark on words that could tell people who you are. Your browser finds them with fixed rules, so nothing is sent for this. You decide what to change.',
-        'When you press Send, the words reach Freely.',
-        'The organisation can read the answers after it closes the survey, if enough people have answered. Staff who prefer ASL can have the avatar sign any answer.',
-        'If the organisation replies, you see the reply on the same link, in English and in ASL.',
-      ),
-    ),
-    section(
-      'Where your video goes',
+      'Your video',
       'privacy',
-      h('p', null, "Your video goes to Sign-Speak, the company that reads the signing. It doesn't pass through Freely's server, and the organisation never gets it."),
-      h(
-        'p',
-        null,
-        "Freely doesn't save the video, but Sign-Speak has its own rules. Its terms let it use what it receives to run and improve its services, and that includes training its software. Please read ",
-        h('a', { href: 'https://www.sign-speak.com/legal/customer' }, "Sign-Speak's terms"),
-        ' and ',
-        h('a', { href: 'https://www.sign-speak.com/legal/privacy' }, 'privacy policy'),
-        '. If you would rather not agree to them, you can type your answer.',
-      ),
-      h('p', null, 'If you change a word that was read wrong, Freely sends Sign-Speak the corrected words so that its reading can improve.'),
-      h('p', null, 'With each answer, Freely stores the words and nothing about when, where or how you gave them.'),
+      ['It goes from your browser straight to Sign-Speak, which turns it into text. The people asking never get it.'],
+      ["Freely doesn't save it and never uses your microphone."],
+      ['Sign-Speak may use it to improve its software. ', link('https://www.sign-speak.com/legal/customer', 'Terms'), ' · ', link('https://www.sign-speak.com/legal/privacy', 'Privacy policy')],
+      ['If you correct a word, Sign-Speak gets the correction.'],
+      ["You can always type instead."],
     ),
     section(
-      'Why nobody can read the answers early',
-      undefined,
-      h('p', null, 'If a survey shows the answers as they come in, somebody can look before and after you answer and see which words are yours. In Freely, the organisation sees only how many people have answered until it closes the survey. After that, nobody can add an answer, and the survey cannot be opened again.'),
-      h('p', null, 'A question that too few people answered stays hidden even then.'),
+      'Your words',
+      'words',
+      ['They are stored without your name, the date or how you gave them.'],
+      ['Nobody can read them until the survey closes and enough people have answered. After that, it takes no new answers.'],
+      ['If too few people answered a question, its answers stay hidden.'],
     ),
     section(
-      'What it cannot protect you from',
+      'What Freely can\'t do',
       'limits',
-      list(
-        'ul',
-        'An organisation could send in answers of its own until there are enough to read. Then it would know which ones are not its own. If you do not trust the people asking, write nothing that you would not sign with your name.',
-        'Whoever runs the server that Freely is on could read the stored answers. The answers are stored without names, dates or devices.',
-        'Freely finds words that may point to you with simple rules, so it misses some. A story that only you could tell still points to you.',
-      ),
+      ["It can't hide a story only you could tell. It marks risky words, but it misses some."],
+      ["It can't stop an organisation from filling in its own survey to work out which answers are real."],
+      ["It can't keep stored answers from whoever runs its server."],
+      ["It gets words wrong, so check them. It has been tested with Sign-Speak's avatar and not yet with Deaf signers."],
+      ['It reads only ASL, and it may not be used for medical, police or loan decisions.'],
     ),
-    section(
-      'What it cannot do',
-      undefined,
-      list(
-        'ul',
-        'It reads American Sign Language only, because that is what IRIS 5 reads.',
-        'It makes mistakes, so please check every answer.',
-        "It has been tested with Sign-Speak's avatar as the signer. No Deaf signer has tested it yet.",
-        "It may not be used for medical emergencies, diagnosis, police matters or loan decisions, because Sign-Speak's terms forbid them.",
-      ),
-      h('p', null, h('a', { href: REPO }, 'Source code, tests and measurements')),
-    ),
+    h('p', { class: 'section' }, link(REPO, 'Source code and tests')),
   );
 }

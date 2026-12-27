@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signedText } from '../shared/rules.js';
-import { SAMPLE, SAMPLE_ANSWERS } from '../shared/sample.js';
+import { SAMPLE, SAMPLE_ANSWERS, SAMPLE_REPLY } from '../shared/sample.js';
 import { AVATAR, AVATAR_MODEL } from '../server/signspeak.js';
 import { generateToFile } from './lib.js';
 
@@ -19,6 +19,7 @@ const jobs: { file: string; text: string }[] = [];
 if (SAMPLE.welcome?.file) jobs.push({ file: SAMPLE.welcome.file, text: SAMPLE.intro });
 for (const q of SAMPLE.questions) if (q.asl?.file) jobs.push({ file: q.asl.file, text: signedText(q) });
 for (const a of Object.values(SAMPLE_ANSWERS)) jobs.push({ file: a.file, text: a.text });
+jobs.push({ file: SAMPLE_REPLY.asl.file, text: SAMPLE_REPLY.text });
 
 async function make(job: { file: string; text: string }): Promise<void> {
   const path = join(dir, job.file);

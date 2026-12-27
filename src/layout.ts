@@ -3,9 +3,9 @@ import { h } from './dom.js';
 export const REPO = 'https://github.com/rayyankah/freely';
 
 const LINKS: [string, string][] = [
-  ['/s/sample', 'Sample survey'],
+  ['/s/sample', 'Demo'],
   ['/new', 'Make a survey'],
-  ['/how', 'How it works'],
+  ['/how', 'Privacy'],
 ];
 
 /** The frame around every page. A person answering a survey gets only the link that explains it. */
@@ -34,8 +34,7 @@ export function page(root: HTMLElement, ...children: (Node | string | false | nu
       h(
         'div',
         { class: 'inner' },
-        h('p', null, 'Made for the IRIS 5 Hackathon. The ASL reading and the signing avatar are by ', h('a', { href: 'https://www.sign-speak.com' }, 'Sign-Speak'), '.'),
-        h('p', null, h('a', { href: '/how#privacy', 'data-link': true }, 'Where your video goes'), ' · ', h('a', { href: REPO }, 'Source code')),
+        h('p', null, 'Made for the IRIS 5 Hackathon. The signer is an avatar by ', h('a', { href: 'https://www.sign-speak.com' }, 'Sign-Speak'), '. ', h('a', { href: REPO }, 'Source code')),
       ),
     ),
   );

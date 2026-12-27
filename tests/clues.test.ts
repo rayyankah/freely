@@ -33,7 +33,7 @@ describe('words that could name a person', () => {
   it('gives one reason for each kind, in grammatical sentences', () => {
     expect(explain(findClues('Tom and Maria said so. Ask Maria.'))).toEqual(['"Maria" looks like a name.']);
     expect(explain(findClues('I told Tom and Maria.'))).toEqual(['"Tom" and "Maria" look like names.']);
-    expect(explain(findClues('Call the interpreter.'))[0]).toContain('"interpreter" can tell them that you are Deaf.');
+    expect(explain(findClues('Call the interpreter.'))[0]).toContain('"interpreter" shows that you\'re Deaf');
   });
 
   it('leaves out words that the survey itself uses', () => {

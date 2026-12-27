@@ -138,7 +138,7 @@ describe('surveys over the API', () => {
     const store = new MemoryStore();
     setStoreForTests(store);
     const r = await req('POST', '/api/surveys/sample/responses', {
-      answers: [{ questionId: 'q1', choice: 0 }, { questionId: 'q2', text: 'a' }, { questionId: 'q3', choice: 0 }, { questionId: 'q4', text: 'b' }],
+      answers: [{ questionId: 'q1', choice: 0 }, { questionId: 'q2', text: 'a' }, { questionId: 'q3', text: 'b' }],
     });
     expect(r.status).toBe(201);
     expect((await r.json()).kept).toBe(false);

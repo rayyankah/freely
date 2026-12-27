@@ -71,8 +71,8 @@ export function explain(clues: Clue[]): string[] {
     ['contact', (w, many) => `${w} ${many ? 'lead' : 'leads'} straight to you.`],
     ['name', (w, many) => (many ? `${w} look like names.` : `${w} looks like a name.`)],
     ['only', (w, many) => `${w} ${many ? 'describe' : 'describes'} one person.`],
-    ['deaf', (w) => `${w} can tell them that you are Deaf. If they asked only a few Deaf people, that points to you.`],
-    ['life', (w, many) => `${w} ${many ? 'are things' : 'is something'} people there may know about you.`],
+    ['deaf', (w) => `${w} shows that you're Deaf, and there may be few of you.`],
+    ['life', (w, many) => `${w} ${many ? 'are things' : 'is something'} they may know about you.`],
   ];
   return why.flatMap(([kind, say]) => {
     const words = [...new Set(clues.filter((c) => c.kind === kind).map((c) => `"${c.text}"`))];

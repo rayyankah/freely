@@ -18,10 +18,10 @@ If you are answering a survey:
 
 1. You see each question and its choices in English, and signed by Sign-Speak's avatar.
 2. You sign your answer to the camera, and the words appear while you sign. You can also type.
-3. You check the words. You can change them, sign again, or watch the avatar sign them back to you.
+3. You check the words. You can change them, sign again, or have the avatar sign them back to you.
 4. You see everything the organisation will get. Freely marks the words that could tell them who you are, such as "my interpreter" or a name, and you decide whether to change them.
-5. You send it, and you see how many people have answered so far.
-6. If the organisation replies, the reply appears on the same link.
+5. You send it, and you see how many people have answered so far. In the demo you also see your answer among the others, the way the organisation gets it.
+6. If the organisation replies, the reply appears on the same link, in English and in ASL.
 
 If you run the survey, you start from a ready-made set of questions or write your own, and the avatar signs them. You send out a link, a message or a poster with a QR code. When enough people have answered, you close the survey, and only then can you read the answers. The avatar can sign any of them for you, you can download them, and you can reply to everyone.
 
@@ -62,7 +62,7 @@ npm start                       builds the site and serves it at http://localhos
 
 Without a key you can still type answers, make surveys and read results. Data goes to `.data/store.json`, or to Upstash Redis if its settings are there.
 
-`npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` walks through the whole job in a browser and checks what each screen does. `npm run readback` has the avatar sign 20 answers, reads them with IRIS 5, and counts which key words come through. On 27 December 2026, every key word came through in 11 of the 20 ([results](results/readback-iris.5.view.md)). "Nobody told me the meeting was moved" came back as "There's nothing for me to move." That is why people check the words before they send them. These clips were signed by an avatar, so the result doesn't show how well Deaf signers are read.
+`npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` walks through the whole job in a browser and checks what each screen does. `npm run readback` has the avatar sign 20 answers, reads them with IRIS 5, and counts which key words come through. On 27 December 2026, every key word came through in 13 of the 20 ([results](results/readback-iris.5.view.md)). An earlier run with another of Sign-Speak's avatars got 11 ([results](results/readback-iris.5.view-subject-2.md)). "Nobody told me the meeting was moved" came back as "There's no one for me to move." That is why people check the words before they send them. These clips were signed by an avatar, so the result doesn't show how well Deaf signers are read.
 
 ## Limits
 

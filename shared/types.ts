@@ -31,7 +31,7 @@ export interface PublicSurvey {
   /** Nothing can be read until the survey is closed and at least this many people have answered. */
   threshold: number;
   status: 'open' | 'closed';
-  /** The built-in sample. Its organisation and its seeded answers are made up. */
+  /** The built-in sample. Its organisation and its seeded answers are fictional. */
   sample?: boolean;
   welcome?: AslRef;
   reply?: Reply | null;

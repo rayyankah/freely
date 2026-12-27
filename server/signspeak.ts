@@ -11,9 +11,13 @@ export const API = 'https://api.sign-speak.com/v1';
 export const LIVE_MODEL = 'iris.5.view';
 export const INTERIM_MODEL = 'iris.5.glimpse';
 export const AVATAR_MODEL = 'slg.3.md';
-export const AVATAR = 'v2-subject-2';
-/** The same dark blue as the page's video tiles, so the avatar has no visible edge. */
-export const AVATAR_BACKDROP = '#1B2A6B';
+/** Sign-Speak's redesigned male signer. */
+export const AVATAR = 'v2-subject-1';
+/**
+ * The grey of the studio he was filmed in. His own backdrop looks the same, but those files come as H.264 4:4:4
+ * at 30 Mbit/s: many phones can't play them, and one question is 9 MB. With a plain backdrop it is 0.2 MB.
+ */
+export const AVATAR_BACKDROP = '#9A9F9C';
 
 export class SignSpeakError extends Error {
   constructor(

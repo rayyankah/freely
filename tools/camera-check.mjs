@@ -19,9 +19,9 @@ const has = (text) => `[...document.querySelectorAll('button')].some(x=>x.textCo
 let ok = false;
 try {
   await b.goto(base + '/s/sample' + (process.env.CODE ? '?code=' + process.env.CODE : ''), "document.querySelector('main h1')");
-  await click('Start the survey'); await b.wait(300);
-  await b.js("document.querySelectorAll('input[type=radio]')[3].click(); return true");
-  await click('Next question'); await b.wait(300);
+  await click('Start'); await b.wait(300);
+  await b.js("document.querySelectorAll('input[type=radio]')[2].click(); return true");
+  await click('Next'); await b.wait(300);
   await click('Answer in ASL'); await b.wait(200);
   await click('I agree');
   console.log('ready to sign after', (await until('ready', has('Start signing'), 40000)).toFixed(1), 's; asked the browser for', await b.js('return JSON.stringify(window.__asked)'));
@@ -37,14 +37,13 @@ try {
   await click('Done signing');
   await until('words', "document.querySelector('#answer-text')", 35000);
   console.log('words:', await b.js("return document.querySelector('#answer-text').value"));
-  console.log('state:', await b.js("return document.querySelector('.state').textContent"));
   await b.shot('tmp/shots/cam-check.jpg');
-  await click('Watch these words in ASL');
+  await click('Watch it in ASL');
   const t0 = Date.now();
   await b.wait(4000); await b.shot('tmp/shots/cam-back.jpg');
-  await until('avatar', "document.querySelector('.state').textContent.includes('finished')", 40000);
+  await until('avatar', "document.querySelector('.state').textContent.includes('what you meant')", 40000);
   console.log('avatar finished after', ((Date.now() - t0) / 1000).toFixed(1), 's');
-  await click('Use these words'); await b.wait(800);
+  await click('Save answer'); await b.wait(800);
   console.log('camera after the answer:', await b.js('return window.__track.readyState'));
   console.log('next screen:', (await b.js("return document.querySelector('main').innerText")).slice(0, 120).replace(/\n+/g, ' | '));
   ok = true;

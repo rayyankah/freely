@@ -17,7 +17,7 @@ interface DraftQ {
 
 const draftsOf = (s: (typeof STARTERS)[number]): DraftQ[] => s.questions.map((q) => ({ kind: q.kind, text: q.text, choices: (q.choices ?? []).join('\n'), optional: Boolean(q.optional) }));
 
-const WHO = 'This asks people who they are, so the survey would no longer be anonymous.';
+const WHO = "This asks who they are, so it wouldn't be anonymous.";
 const warn = (i: number, text: string) => (document.getElementById(`qw${i}`)!.textContent = asksWhoYouAre(text) ? WHO : '');
 
 /** The owner's first stop: write the questions. */
@@ -57,7 +57,7 @@ export function createPage(root: HTMLElement): void {
           s.label,
         ),
       ),
-      undo ? h('button', { type: 'button', class: 'link', onclick: () => ((qs = undo!.qs), (title.value = undo!.title), (undo = null), drawList()) }, 'Bring back my questions') : null,
+      undo ? h('button', { type: 'button', class: 'link', onclick: () => ((qs = undo!.qs), (title.value = undo!.title), (undo = null), drawList()) }, 'Undo') : null,
     );
 
   const keep = () => newSurvey.set({ title: title.value, org: org.value, intro: intro.value, threshold: threshold.value, qs });
@@ -84,14 +84,24 @@ export function createPage(root: HTMLElement): void {
                   drawList();
                 },
               },
-              h('option', { value: 'open', selected: q.kind === 'open' }, 'Answered in ASL or typed'),
-              h('option', { value: 'choice', selected: q.kind === 'choice' }, 'Choose from a list'),
+              h('option', { value: 'open', selected: q.kind === 'open' }, 'Open answer'),
+              h('option', { value: 'choice', selected: q.kind === 'choice' }, 'Multiple choice'),
             ),
             h('label', null, h('input', { type: 'checkbox', checked: q.optional, onchange: (e: Event) => (q.optional = (e.target as HTMLInputElement).checked) }), ' Optional'),
             qs.length > 1 ? h('button', { type: 'button', class: 'link', onclick: () => (qs.splice(i, 1), drawList()) }, 'Remove') : null,
           ),
           h('label', { class: 'sr-only', for: `qt${i}` }, `The words of question ${i + 1}`),
-          h('input', { type: 'text', id: `qt${i}`, maxlength: LIMITS.questionText, value: q.text, oninput: (e: Event) => ((q.text = (e.target as HTMLInputElement).value), warn(i, q.text)) }),
+          (() => {
+            // A text area, so that a long question can be read in full on a phone. Its height follows the text.
+            const t = h('textarea', { id: `qt${i}`, class: 'qtext', rows: 1, maxlength: LIMITS.questionText, oninput: () => ((q.text = t.value.replace(/\s*\n\s*/g, ' ')), fit(), warn(i, q.text)) }) as HTMLTextAreaElement;
+            const fit = () => {
+              t.style.height = 'auto';
+              t.style.height = `${t.scrollHeight + 4}px`;
+            };
+            t.value = q.text;
+            requestAnimationFrame(fit);
+            return t;
+          })(),
           h('p', { class: 'small', id: `qw${i}`, role: 'status' }, asksWhoYouAre(q.text) ? WHO : ''),
           q.kind === 'choice'
             ? [
@@ -131,7 +141,7 @@ export function createPage(root: HTMLElement): void {
         try {
           const made = await api.create(input);
           newSurvey.clear();
-          create.textContent = 'Asking the avatar to sign it…';
+          create.textContent = 'Making the ASL version…';
           // The survey works without this. The owner's page offers it again if it fails.
           await Promise.race([api.signQuestions(made.survey.id, made.ownerKey).catch(() => undefined), new Promise((r) => setTimeout(r, 8000))]);
           mine.add({ id: made.survey.id, title: made.survey.title, ownerKey: made.ownerKey });
@@ -150,24 +160,24 @@ export function createPage(root: HTMLElement): void {
   const main = page(
     root,
     h('h1', null, 'Make a survey'),
-    h('p', { class: 'lead' }, 'Write in English. People can answer in ASL, and you get written words.'),
-    made.length ? h('p', { class: 'small' }, 'Made in this browser: ', ...made.flatMap((m, i) => [i ? ', ' : '', h('a', { href: `/s/${m.id}/results`, 'data-link': true }, m.title || m.id)])) : null,
+    h('p', { class: 'lead' }, 'People can answer in ASL. You get text.'),
+    made.length ? h('p', { class: 'small' }, 'Your surveys: ', ...made.flatMap((m, i) => [i ? ', ' : '', h('a', { href: `/s/${m.id}/results`, 'data-link': true }, m.title || m.id)])) : null,
     h(
       'div',
       { class: 'form' },
-      h('div', { class: 'two' }, h('div', null, h('label', { class: 'field', for: 'org' }, 'Who is asking?'), org), h('div', null, h('label', { class: 'field', for: 'title' }, 'Name of the survey'), title)),
-      h('h2', { class: 'qhead', id: 'starters-label' }, 'Who do you want to ask?'),
+      h('div', { class: 'two' }, h('div', null, h('label', { class: 'field', for: 'org' }, 'Your organisation'), org), h('div', null, h('label', { class: 'field', for: 'title' }, 'Survey name'), title)),
+      h('h2', { class: 'qhead', id: 'starters-label' }, 'Start from'),
       starters,
       h('h2', { class: 'qhead' }, 'Questions'),
       list,
       h(
         'details',
         { class: 'fold' },
-        h('summary', null, 'Introduction and privacy'),
-        h('label', { class: 'field', for: 'intro' }, 'What people read before they start'),
+        h('summary', null, 'More settings'),
+        h('label', { class: 'field', for: 'intro' }, 'Introduction'),
         intro,
-        h('label', { class: 'field', for: 'threshold' }, 'How many people must answer before you can read anything?'),
-        h('p', { class: 'field-hint' }, `From ${LIMITS.thresholdMin} to ${LIMITS.thresholdMax}. A higher number makes it harder to guess who wrote what.`),
+        h('label', { class: 'field', for: 'threshold' }, 'Answers needed before you can read them'),
+        h('p', { class: 'field-hint' }, `${LIMITS.thresholdMin} to ${LIMITS.thresholdMax}. More is safer for the people answering.`),
         threshold,
       ),
       error,

@@ -95,11 +95,20 @@ describe('buildResults', () => {
     expect(res.questions[1].answers?.[0]).toBe('answer 2');
   });
 
-  it('the sample: six made-up answers open the results, and the optional question stays hidden', () => {
+  it('the demo: its six answers open the results', () => {
     const res = buildResults({ ...SAMPLE, status: 'closed' }, SAMPLE_SEEDS);
     if (res.locked) throw new Error('should be open');
     expect(res.count).toBe(6);
-    expect(res.questions.find((q) => q.questionId === 'q5')?.hidden).toBe(true);
+    expect(res.questions.some((q) => q.hidden)).toBe(false);
+  });
+
+  it('a question that too few people answered stays hidden, even when the results are open', () => {
+    const few = SAMPLE_SEEDS.map((seed, i) => (i < 2 ? seed : seed.filter((a) => a.questionId !== 'q3')));
+    const res = buildResults({ ...SAMPLE, status: 'closed' }, few);
+    if (res.locked) throw new Error('should be open');
+    const q3 = res.questions.find((q) => q.questionId === 'q3');
+    expect(q3?.hidden).toBe(true);
+    expect(q3?.answers ?? []).toEqual([]);
   });
 
   it('every sample seed passes the same checks as a real answer', () => {

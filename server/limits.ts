@@ -20,7 +20,7 @@ export function perVisitor(request: Request, bucket: string, max: number, window
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowSeconds * 1000);
   if (recent.length >= max) {
-    throw new HttpError(429, 'slow_down', 'That was a lot of requests in a short time. Please wait a while and try again.');
+    throw new HttpError(429, 'slow_down', 'Too many requests. Wait a few minutes and try again.');
   }
   recent.push(now);
   hits.set(key, recent);
@@ -33,7 +33,7 @@ export async function perDay(store: Store, bucket: 'calls' | 'signs', fallback: 
   const max = Number(env(name) ?? fallback) || fallback;
   const n = await store.incr(`count:${bucket}:${today()}`, 60 * 60 * 48);
   if (n > max) {
-    throw new HttpError(429, 'daily_limit', 'Freely has reached its limit of live readings for today. You can still type your answers.');
+    throw new HttpError(429, 'daily_limit', 'Freely has used up its signing time for today.');
   }
 }
 

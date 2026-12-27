@@ -28,9 +28,9 @@ interface Options {
 }
 
 /** Measured on 27 December 2026: 3.6 to 9.9 seconds, usually about 7, from the end of the signing to the last words. */
-const READING_LAST = 'Reading the last words. This can take 10 seconds.';
+const READING_LAST = 'Reading the last words. This can take 10 seconds…';
 
-const noWords = () => h('span', { class: 'empty' }, 'The words will appear here while you sign.');
+const noWords = () => h('span', { class: 'empty' }, 'Your words appear here.');
 
 /** The part of the question screen where a person signs an answer and checks the words. */
 export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
@@ -68,7 +68,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
     replace(
       cam,
       v,
-      h('span', { class: 'tag' }, o.mode === 'camera' ? `${o.org} never gets this video` : "Sample: Sign-Speak's avatar is signing"),
+      h('span', { class: 'tag' }, o.mode === 'camera' ? `${o.org} can't see this` : 'Demo'),
     );
     void v.play().catch(() => undefined);
   }
@@ -91,27 +91,27 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
   }
 
   const typeInstead = () => h('button', { type: 'button', class: 'link', onclick: () => o.onType() }, 'Type instead');
-  const otherWay = () => h('button', { type: 'button', class: 'link', onclick: () => o.onCancel() }, 'Answer another way');
+  const otherWay = () => h('button', { type: 'button', class: 'link', onclick: () => o.onCancel() }, 'Back');
 
   function ready() {
     readyShown = true;
     if (o.mode === 'sample') {
       if (sampleStarted) {
-        if (stopped) failed('The reading of the sample came back empty.');
+        if (stopped) failed("Sign-Speak couldn't read the demo this time.");
         return;
       }
       sampleStarted = true;
-      setState('The avatar is signing, and Sign-Speak is reading it live.', true);
+      setState('Sign-Speak is reading this live.', true);
       buttons();
       void playSample();
       return;
     }
     if (o.handsFree) {
-      setState('Sign when you are ready. The reading starts by itself, and stops when you rest your hands.', true);
+      setState('Sign when you are ready. Rest your hands to stop.', true);
       buttons(checkButton(), otherWay());
       return;
     }
-    setState(stopped ? "Sign-Speak didn't see any signing. Check that your face and hands are in the picture, then try again." : 'Your camera is on. Press the button, then sign your answer.');
+    setState(stopped ? "No signing was read. Keep your face and hands in the picture and try again." : '');
     stopped = false;
     const startBtn = h(
       'button',
@@ -120,7 +120,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
         onclick: () => {
           manualSigning = true;
           o.session.call?.startSigning();
-          setState('Sign-Speak is reading. Take as long as you need.', true);
+          setState('Reading your signing…', true);
           buttons(h('button', { type: 'button', onclick: stop }, 'Done signing'));
         },
       },
@@ -152,7 +152,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
   }
 
   function checkButton() {
-    return h('button', { type: 'button', onclick: () => review() }, 'Check the words');
+    return h('button', { type: 'button', onclick: () => review() }, 'Check my words');
   }
 
   function review() {
@@ -161,19 +161,18 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
     const t = call.transcript;
     const reading = t.text();
     if (!reading) {
-      setState("Sign-Speak didn't see any signing yet. Sign toward the camera, or type your answer.");
+      setState('No signing was read yet.');
       return;
     }
     finished = true;
-    setState(seconds !== null ? `The last words came ${seconds.toFixed(1)} seconds after the signing stopped.` : '');
+    setState('');
     const box = h('textarea', { id: 'answer-text', 'aria-describedby': 'answer-hint' }) as HTMLTextAreaElement;
     box.value = reading;
     const low = t.lowestConfidence();
     const hint = h(
       'p',
       { id: 'answer-hint', class: 'field-hint' },
-      'Fix any word that is wrong.',
-      low !== null && low < 0.35 ? ' Sign-Speak was less sure than usual, so check it carefully.' : '',
+      low !== null && low < 0.35 ? 'The reading was unsure here. Fix anything it got wrong.' : 'Fix anything it got wrong.',
     );
     const signBack = h(
       'button',
@@ -186,15 +185,15 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
           const v = h('video', { autoplay: true, playsInline: true, muted: true, 'aria-label': 'The avatar signing your words back' }) as HTMLVideoElement;
           v.muted = true;
           v.srcObject = remote;
-          replace(cam, v, h('span', { class: 'tag' }, 'The avatar is signing your words'));
+          replace(cam, v, h('span', { class: 'tag' }, 'Your words in ASL'));
           void v.play().catch(() => undefined);
           call.readBack(box.value);
-          setState('Check that the avatar says what you meant.', true);
+          setState('Is this what you meant?', true);
         },
       },
-      'Watch these words in ASL',
+      'Watch it in ASL',
     );
-    replace(words, h('label', { class: 'field', for: 'answer-text' }, `What ${o.org} will get`), hint, box);
+    replace(words, h('label', { class: 'field', for: 'answer-text' }, 'Your answer'), hint, box);
     buttons(
       h(
         'button',
@@ -209,7 +208,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
             o.onDone({ text, reading, segmentIds: t.segmentIds(), how: o.mode === 'sample' ? 'sample' : 'signed', seconds });
           },
         },
-        'Use these words',
+        'Save answer',
       ),
       signBack,
       h(
@@ -230,7 +229,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
             ready();
           },
         },
-        'Sign it again',
+        'Sign again',
       ),
     );
   }
@@ -270,9 +269,9 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
                 void begin();
               },
             },
-            'Use the passcode',
+            'Continue',
           ),
-          o.onSample ? h('button', { type: 'button', class: 'secondary', onclick: () => o.onSample?.() }, 'Use the signed sample') : null,
+          o.onSample ? h('button', { type: 'button', class: 'secondary', onclick: () => o.onSample?.() }, 'Watch a demo answer') : null,
           typeInstead(),
         ),
       ),
@@ -285,8 +284,8 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
   o.session.attach({
     state(s: CallState, info) {
       if (disposed || finished) return;
-      if (s === 'connecting') setState('Connecting to Sign-Speak…', true);
-      else if (s === 'waiting') setState(info?.position ? `Waiting for a free reader at Sign-Speak. You are number ${info.position} in the queue.` : 'Waiting for a free reader at Sign-Speak…', true);
+      if (s === 'connecting') setState('Connecting…', true);
+      else if (s === 'waiting') setState(info?.position ? `Sign-Speak is busy. You are number ${info.position} in line.` : 'Sign-Speak is busy. Waiting for a place…', true);
       else if (s === 'ready') {
         if (manualSigning) return;
         if (!o.session.call?.transcript.isEmpty() && o.mode === 'camera' && !o.handsFree) {
@@ -308,11 +307,11 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
       seconds = s;
     },
     readBack(phase) {
-      if (phase === 'done') setState('The avatar has finished.');
+      if (phase === 'done') setState('Is this what you meant?');
     },
     error(message, fatal) {
       if (disposed) return;
-      if (fatal) failed(message || 'The live call stopped.');
+      if (fatal) failed(message || 'The connection dropped.');
       else if (message) replace(note, h('p', { class: 'muted small' }, message));
     },
   });
@@ -334,7 +333,7 @@ export function livePanel(o: Options): { el: HTMLElement; dispose(): void } {
       if (disposed) return;
       if (err instanceof ApiError && err.code === 'passcode') return askPasscode(err.message);
       if (err instanceof CameraError || err instanceof ApiError || err instanceof Error) return failed(err.message);
-      failed('The live reading could not start. You can type your answer instead.');
+      failed("The camera couldn't start. You can type instead.");
     }
   }
 

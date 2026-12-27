@@ -27,7 +27,7 @@ export async function loadSurvey(store: Store, id: string): Promise<StoredSurvey
   if (!validId(id)) throw new HttpError(404, 'not_found', 'There is no survey at this link.');
   if (id === SAMPLE_ID) return { ...SAMPLE, ownerHash: '' };
   const raw = await store.get(surveyKey(id));
-  if (!raw) throw new HttpError(404, 'not_found', 'There is no survey at this link. It may have been typed wrong.');
+  if (!raw) throw new HttpError(404, 'not_found', 'There is no survey at this link.');
   return JSON.parse(raw) as StoredSurvey;
 }
 
@@ -37,7 +37,7 @@ async function saveSurvey(store: Store, s: StoredSurvey): Promise<void> {
 
 function checkOwner(s: StoredSurvey, key: string | null | undefined): void {
   if (s.sample) throw new HttpError(403, 'sample', 'The sample survey cannot be changed.');
-  if (!key || !sameHash(key, s.ownerHash)) throw new HttpError(403, 'not_owner', 'This link does not open the results. Use the owner link you got when the survey was made.');
+  if (!key || !sameHash(key, s.ownerHash)) throw new HttpError(403, 'not_owner', 'Open this page with your private link.');
 }
 
 function toHttp(err: unknown): never {
@@ -70,7 +70,7 @@ export async function addResponse(store: Store, id: string, raw: unknown): Promi
   if (s.sample) return { stored: answers, kept: false };
   const count = await store.rpush(responsesKey(id), JSON.stringify(answers));
   const now = await loadSurvey(store, id);
-  if (now.status === 'closed' && count > (now.closedCount ?? 0)) throw new HttpError(409, 'closed', 'This survey closed while you were sending, so your answers will not be read.');
+  if (now.status === 'closed' && count > (now.closedCount ?? 0)) throw new HttpError(409, 'closed', "The survey closed before your answers arrived, so they won't be read.");
   return { stored: answers, kept: true, count };
 }
 
@@ -94,7 +94,7 @@ export async function closeSurvey(store: Store, id: string, key: string | null, 
   checkOwner(s, key);
   // Once the answers can be read, the survey stays closed. A new answer could be told apart from the ones already seen.
   if (open && s.status === 'closed' && (await store.llen(responsesKey(id))) >= s.threshold) {
-    throw new HttpError(409, 'already_read', 'The answers can be read now, so this survey stays closed. A new answer would stand out from the others. You can make a new survey instead.');
+    throw new HttpError(409, 'already_read', 'The answers have been opened, so this survey stays closed.');
   }
   if (!open && s.status === 'closed') return publicView(s);
   s.status = open ? 'open' : 'closed';
