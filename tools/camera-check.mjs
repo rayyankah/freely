@@ -1,6 +1,7 @@
 // Runs a whole survey through the camera path in a headless Chrome. A signed clip plays as the webcam
 // (Chrome's own fake camera), so the camera, the live call, the check in ASL and sending are all real.
 //   node tools/camera-check.mjs <clip.mjpeg> [base-url] [seconds of rest before the signing] [seconds of signing]
+// Put the passcode in CODE when the site asks for one.
 import fs from 'node:fs';
 import path from 'node:path';
 import { open } from './cdp.mjs';
@@ -17,7 +18,7 @@ const until = async (what, expr, most) => { const t0 = Date.now(); while (Date.n
 const has = (text) => `[...document.querySelectorAll('button')].some(x=>x.textContent.trim().startsWith(${JSON.stringify(text)}))`;
 let ok = false;
 try {
-  await b.goto(base + '/s/sample', "document.querySelector('main h1')");
+  await b.goto(base + '/s/sample' + (process.env.CODE ? '?code=' + process.env.CODE : ''), "document.querySelector('main h1')");
   await click('Start the survey'); await b.wait(300);
   await b.js("document.querySelectorAll('input[type=radio]')[3].click(); return true");
   await click('Next question'); await b.wait(300);

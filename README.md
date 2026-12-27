@@ -2,6 +2,8 @@
 
 Freely is a survey tool for the [IRIS 5 Hackathon](https://www.sign-speak.com/hackathon). You can answer in American Sign Language (ASL), and the people who run the survey get your words and never see your face.
 
+Try it at [freely-alpha.vercel.app](https://freely-alpha.vercel.app).
+
 ## Why I made it
 
 In early 2026, the government of British Columbia ran an online survey about language services for deaf children. To answer it in ASL, you had to [book a video call](https://engage.gov.bc.ca/deafandhardofhearing/online-survey-asl-version/) with an interpreter and an official, who recorded it for up to 45 minutes. The same page asked people not to include anything that could identify them.
