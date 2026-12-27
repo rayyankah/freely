@@ -5,8 +5,8 @@ import { API, apiKey, call, createGeneration, getGeneration, outputUrl, type Gen
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Starts an avatar job and waits until it is done. */
-export async function generate(text: string, idempotencyKey?: string): Promise<Generation> {
-  let g = await createGeneration(text, idempotencyKey);
+export async function generate(text: string, idempotencyKey?: string, studio = false): Promise<Generation> {
+  let g = await createGeneration(text, idempotencyKey, studio);
   const started = Date.now();
   while (g.status === 'queued' || g.status === 'in_progress') {
     if (Date.now() - started > 10 * 60_000) throw new Error(`Avatar job ${g.id} took more than 10 minutes.`);
@@ -31,8 +31,8 @@ export async function download(url: string): Promise<Buffer> {
   }
 }
 
-export async function generateToFile(text: string, idempotencyKey?: string): Promise<{ generation: Generation; bytes: Buffer }> {
-  const generation = await generate(text, idempotencyKey);
+export async function generateToFile(text: string, idempotencyKey?: string, studio = false): Promise<{ generation: Generation; bytes: Buffer }> {
+  const generation = await generate(text, idempotencyKey, studio);
   const url = outputUrl(generation);
   if (!url) throw new Error(`Avatar job ${generation.id} has no video address.`);
   return { generation, bytes: await download(url) };

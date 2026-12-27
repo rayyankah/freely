@@ -4,69 +4,76 @@
     "made_with": "POST /v1/sign/generations",
     "model": "slg.3.md",
     "avatar": "v2-subject-1",
-    "generation_id": "slggen_98751b4f64e348ce90f4c0bf687e480b",
-    "bytes": 274259,
+    "background": "original, compressed with ffmpeg",
+    "generation_id": "slggen_b96015249ce74feb97ff9a12583552a6",
+    "bytes": 209210,
     "made_on": "2026-12-27",
-    "seconds_to_make": 13.7
+    "seconds_to_make": 21
   },
   "/asl/q3.mp4": {
     "text": "What should we change first?",
     "made_with": "POST /v1/sign/generations",
     "model": "slg.3.md",
     "avatar": "v2-subject-1",
-    "generation_id": "slggen_cad77ad6d408475e9b45ae4f1de626d9",
-    "bytes": 138735,
+    "background": "original, compressed with ffmpeg",
+    "generation_id": "slggen_8a7d955686cf4ced82cf6fa7db536c53",
+    "bytes": 114935,
     "made_on": "2026-12-27",
-    "seconds_to_make": 10.2
+    "seconds_to_make": 22.1
   },
   "/asl/q2.mp4": {
     "text": "What makes team meetings hard for you?",
     "made_with": "POST /v1/sign/generations",
     "model": "slg.3.md",
     "avatar": "v2-subject-1",
-    "generation_id": "slggen_29d3b0c6fbcf4377a99f0b13cb6b8a7a",
-    "bytes": 179998,
+    "background": "original, compressed with ffmpeg",
+    "generation_id": "slggen_22f7f81d22dd4152bea5a68d26924cd2",
+    "bytes": 150072,
     "made_on": "2026-12-27",
-    "seconds_to_make": 12.7
+    "seconds_to_make": 18.1
   },
   "/asl/answer-q3.mp4": {
     "text": "Please send the agenda one day early.",
     "made_with": "POST /v1/sign/generations",
     "model": "slg.3.md",
     "avatar": "v2-subject-1",
-    "generation_id": "slggen_8e88bc22925940c3bccd970b7b9189d9",
-    "bytes": 182031,
+    "background": "original, compressed with ffmpeg",
+    "generation_id": "slggen_576e8d00a5d845ceb59bb96e3bcbac93",
+    "bytes": 140916,
     "made_on": "2026-12-27",
-    "seconds_to_make": 14.2
+    "seconds_to_make": 25.5
   },
   "/asl/answer-q2.mp4": {
     "text": "People talk at the same time, and my interpreter can't keep up.",
     "made_with": "POST /v1/sign/generations",
     "model": "slg.3.md",
     "avatar": "v2-subject-1",
-    "generation_id": "slggen_9b8787d1b41f4266a18b80cadd040d07",
-    "bytes": 281389,
+    "background": "original, compressed with ffmpeg",
+    "generation_id": "slggen_9e02f77333ad46839e806faf73c0e750",
+    "bytes": 213826,
     "made_on": "2026-12-27",
-    "seconds_to_make": 18.3
+    "seconds_to_make": 26
   },
   "/asl/q1.mp4": {
     "text": "Do you get the information you need from team meetings? You can choose: Always, Sometimes, Rarely, or Never.",
     "made_with": "POST /v1/sign/generations",
     "model": "slg.3.md",
     "avatar": "v2-subject-1",
-    "generation_id": "slggen_c71a9b8d20b1463cadb55a74c4f8621d",
-    "bytes": 478787,
+    "background": "original, compressed with ffmpeg",
+    "generation_id": "slggen_07ff8979bf6c41d7803dbecafcfaecfa",
+    "bytes": 366526,
     "made_on": "2026-12-27",
-    "seconds_to_make": 36.1
+    "seconds_to_make": 36.6
   },
   "/asl/reply.mp4": {
     "text": "Thank you. From Monday, one person speaks at a time, and you get the agenda a day early.",
     "made_with": "POST /v1/sign/generations",
     "model": "slg.3.md",
     "avatar": "v2-subject-1",
-    "generation_id": "slggen_232db90f87ec4da98c6c9e1588e2a41b",
-    "bytes": 405317,
+    "background": "original, compressed with ffmpeg",
+    "generation_id": "slggen_ce6f7a31e70e445eb58be9ce561e9fc0",
+    "bytes": 308508,
     "made_on": "2026-12-27",
-    "seconds_to_make": 17.5
+    "seconds_to_make": 29.2
   }
 }

@@ -2,7 +2,10 @@
 // shared/sample.ts, and saves them in public/asl/ with a manifest that says how each was made.
 //   npm run samples            makes only the missing clips
 //   npm run samples -- --force makes all of them again
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// The studio clips arrive at 30 Mbit/s in a format many phones can't play, so ffmpeg compresses them.
+// Put its path in FFMPEG if it isn't on the path.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signedText } from '../shared/rules.js';
 import { SAMPLE, SAMPLE_ANSWERS, SAMPLE_REPLY } from '../shared/sample.js';
@@ -28,13 +31,18 @@ async function make(job: { file: string; text: string }): Promise<void> {
     return;
   }
   const t0 = Date.now();
-  const { generation, bytes } = await generateToFile(job.text);
-  writeFileSync(path, bytes);
+  const { generation, bytes: raw } = await generateToFile(job.text, undefined, true);
+  const big = `${path}.raw`;
+  writeFileSync(big, raw);
+  execFileSync(process.env.FFMPEG ?? 'ffmpeg', ['-v', 'error', '-y', '-i', big, '-an', '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path]);
+  rmSync(big);
+  const bytes = readFileSync(path);
   manifest[job.file] = {
     text: job.text,
     made_with: 'POST /v1/sign/generations',
     model: AVATAR_MODEL,
     avatar: AVATAR,
+    background: 'original, compressed with ffmpeg',
     generation_id: generation.id,
     bytes: bytes.length,
     made_on: new Date().toISOString().slice(0, 10),

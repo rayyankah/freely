@@ -14,8 +14,9 @@ export const AVATAR_MODEL = 'slg.3.md';
 /** Sign-Speak's redesigned male signer. */
 export const AVATAR = 'v2-subject-1';
 /**
- * The grey of the studio he was filmed in. His own backdrop looks the same, but those files come as H.264 4:4:4
- * at 30 Mbit/s: many phones can't play them, and one question is 9 MB. With a plain backdrop it is 0.2 MB.
+ * The grey of the studio he was filmed in, for clips that a phone plays straight from Sign-Speak. The studio itself
+ * looks better, but those files come as H.264 4:4:4 at 30 Mbit/s: many phones can't play them, and one question is 9 MB.
+ * The demo's clips and the live call show the studio, because there the video is compressed again.
  */
 export const AVATAR_BACKDROP = '#9A9F9C';
 
@@ -104,7 +105,7 @@ export function liveSessionConfig(o: LiveOptions) {
   const session: Record<string, unknown> = { modalities: o.readBack ? ['slr', 'slg'] : ['slr'], slr };
   if (o.readBack) {
     // Discourse management may shorten what the avatar signs. Here the person is checking their own words, so nothing may be left out.
-    session.slg = { model: AVATAR_MODEL, avatar: AVATAR, background: 'solid', background_color: AVATAR_BACKDROP, size: '480p', fps: 20, discourse_management: false };
+    session.slg = { model: AVATAR_MODEL, avatar: AVATAR, size: '480p', fps: 20, discourse_management: false };
   }
   // Sign-Speak accepts only these two fields here, and is not told which survey is being answered.
   const beta = [o.continuous ? 'slr-continuous' : '', o.handsFree ? 'sign-activity-detection' : ''].filter(Boolean).join(', ');
@@ -124,12 +125,12 @@ export interface Generation {
   error?: { code?: string; message?: string } | null;
 }
 
-export async function createGeneration(text: string, idempotencyKey?: string): Promise<Generation> {
+export async function createGeneration(text: string, idempotencyKey?: string, studio = false): Promise<Generation> {
   return call<Generation>(
     'POST',
     '/sign/generations',
     // REST generation only offers 720p today, so the size is left at its default.
-    { model: AVATAR_MODEL, input: { text }, avatar: AVATAR, background: 'solid', background_color: AVATAR_BACKDROP },
+    { model: AVATAR_MODEL, input: { text }, avatar: AVATAR, ...(studio ? {} : { background: 'solid', background_color: AVATAR_BACKDROP }) },
     idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {},
   );
 }

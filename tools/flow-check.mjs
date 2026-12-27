@@ -72,7 +72,8 @@ await b.goto(base + '/s/sample/results', "document.querySelector('main h1')");
 check('the sent answers are in the results', [await has('7 people answered'), await has('Send the agenda early.')], [true, true]);
 await say('We heard you.');
 await click('Post the reply');
-await b.wait(500);
+// With a key, Sign-Speak takes the signing job first.
+for (let i = 0; i < 40 && !(await has('See the reply')); i++) await b.wait(250);
 await click('See the reply');
 await b.wait(500);
 check('the reply is on the survey link', await has('We heard you.'), true);
