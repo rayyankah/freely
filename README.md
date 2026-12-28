@@ -1,45 +1,40 @@
 # Freely
 
-Freely is a survey tool for the [IRIS 5 Hackathon](https://www.sign-speak.com/hackathon). You can answer in American Sign Language (ASL), and the people who run the survey get your words and never see your face.
+Freely is for anonymous surveys that people can answer in American Sign Language (ASL). You sign, the people who run the survey get your answer in writing, and they never see your face. I made it for the [IRIS 5 Hackathon](https://www.sign-speak.com/hackathon).
 
-Try it at [freely-alpha.vercel.app](https://freely-alpha.vercel.app). [docs/JUDGES.md](docs/JUDGES.md) is a five-minute tour.
+You can try it at [freely-alpha.vercel.app](https://freely-alpha.vercel.app). [docs/JUDGES.md](docs/JUDGES.md) is a five-minute tour.
 
 ![The end of the demo: the answer that was just sent stands among six others](docs/pictures/answers.jpg)
 
 ## Why I made it
 
-In early 2026, the government of British Columbia ran an online survey about language services for deaf children. To answer it in ASL, you had to [book a video call](https://engage.gov.bc.ca/deafandhardofhearing/online-survey-asl-version/) with an interpreter and an official, who recorded it for up to 45 minutes. The same page asked people not to include anything that could identify them.
+In February 2026, British Columbia put a survey online about language services for deaf children. You could answer it in ASL too, but then you had to [book a video call](https://engage.gov.bc.ca/deafandhardofhearing/online-survey-asl-version/) with an interpreter and a government representative, and it was recorded. The same page asked people to leave out anything that could identify them, which is hard to do on a video of your face.
 
-A signed answer can't be made anonymous by blurring it, because in ASL [the face is part of the grammar](https://par.nsf.gov/servlets/purl/10381432). So you either show your face to the people asking, or you write in English, which is a second language for many Deaf people.
+Blurring the face doesn't work either. In ASL it's [part of the grammar](https://par.nsf.gov/servlets/purl/10381432), eyebrows included. So you either show your face or you write in English, and for many Deaf people English is a second language.
 
-I wanted to know whether British Columbia was unusual, so I looked at four public surveys from government bodies in Illinois, Minnesota and British Columbia that offer an ASL answer. In all four, the staff see the face of the person answering. Three of them promised anonymity, or asked people not to identify themselves, on the same page. The pages and what they say are in [docs/survey-audit.md](docs/survey-audit.md).
+I looked for other surveys that take answers in ASL and found three more, from Illinois and Minnesota. Staff see your face in all four, and three of them promised anonymity or asked you not to identify yourself. The links and quotes are in [docs/survey-audit.md](docs/survey-audit.md).
 
 ## What it does
 
-If you are answering a survey:
-
 ![Question 2 of the demo, signed by the avatar, with the ways to answer beside it](docs/pictures/question.jpg)
 
-1. You see each question and its choices in English, and signed by Sign-Speak's avatar.
-2. You sign your answer to the camera, and the words appear while you sign. You can also type.
-3. You check the words. You can change them, sign again, or have the avatar sign them back to you.
-4. You see everything the organisation will get ([picture](docs/pictures/check.jpg)). Freely marks the words that could tell them who you are, such as "my interpreter" or a name, and you decide whether to change them.
-5. You send it, and you see how many people have answered so far. In the demo you also see your answer among the others, the way the organisation gets it.
-6. If the organisation replies, the reply appears on the same link, in English and in ASL.
+Every question is there in English and in ASL, signed by Sign-Speak's avatar. You sign your answer to the camera and get it back as text, usually a few seconds after you stop. If something is wrong, you fix the text or sign again. You can also have the avatar sign the text back to you, so you don't need to rely on your English to check it. Typing works too.
 
-If you run the survey, you start from a ready-made set of questions or write your own, and the avatar signs them. You send out a link, a message or a poster with a QR code. When enough people have answered, you close the survey, and only then can you read the answers. The avatar can sign any of them for you, you can download them, and you can reply to everyone.
+Before you send, you see everything the organisation will get ([picture](docs/pictures/check.jpg)). Freely marks words that could give you away, like a name or "my interpreter", and you decide what to do about them. If the organisation writes back, the reply shows up on the same link in English and ASL.
 
-## How it protects the person answering
+If you're the one asking, you pick a ready-made survey or write your own questions, and the avatar signs them for you. You get a link, a message to send with it, and a poster with a QR code. Once enough people have answered, you can close the survey and read the answers.
 
-- Freely doesn't save the video, and the video never passes through its server.
-- The organisation has no way to get a video.
-- Nobody can read any answers while the survey is open. If the organisation could look before and after you answer, it would know which words are yours. After it closes the survey, nobody can add an answer, and the survey can't be opened again.
-- Even then, at least five people must have answered. The person who makes the survey can choose a number from 3 to 20. A question that fewer people answered stays hidden.
-- Words that could point to you are marked before you send. The rules for this are in [shared/clues.ts](shared/clues.ts). They run in your browser and use no AI.
-- The answers come in random order, without dates or times.
-- The organisation isn't told which answers were signed. A team may have only one Deaf person.
+## How it keeps you anonymous
 
-The video does go to Sign-Speak, because its software does the reading. Sign-Speak's terms let it use what it receives to improve that software, and Freely says so and asks you to agree before the camera goes on.
+The video goes from your browser to Sign-Speak. It never reaches my server, and the organisation has no way to get it.
+
+Nobody can read answers while the survey is open. If they could, they'd only have to look before and after you answer to know which words are yours. Closing a survey is final once somebody has read it. At least five people have to answer first (whoever makes the survey can set that to anything from 3 to 20), and a question that fewer people answered stays hidden.
+
+The answers come in random order with no dates. The organisation isn't told which ones were signed either, because a team may have only one Deaf person on it.
+
+The words that get marked before you send come from plain rules in [shared/clues.ts](shared/clues.ts), and they run in your browser.
+
+Sign-Speak does get the video, since its software does the reading, and its terms let it use what it gets to improve that software. Freely tells you this and asks you to agree before the camera goes on.
 
 ## How it uses Sign-Speak
 
@@ -68,16 +63,19 @@ npm start                       builds the site and serves it at http://localhos
 
 Without a key you can still type answers, make surveys and read results. Data goes to `.data/store.json`, or to Upstash Redis if its settings are there.
 
-`npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` walks through the whole job in a browser and checks what each screen does. `npm run readback` has the avatar sign 20 answers, reads them with IRIS 5, and counts which key words come through. On 27 December 2026, every key word came through in 13 of the 20 ([results](results/readback-iris.5.view.md)). An earlier run with another of Sign-Speak's avatars got 11 ([results](results/readback-iris.5.view-subject-2.md)). "Nobody told me the meeting was moved" came back as "There's no one for me to move." That is why people check the words before they send them. These clips were signed by an avatar, so the result doesn't show how well Deaf signers are read.
+`npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` clicks through the whole thing in a browser and checks what each screen does.
 
-## Limits
+## How well does the reading work?
 
-- It reads ASL only, because that is what IRIS 5 reads.
-- The reading makes mistakes, so the person who signed checks every answer.
-- What you say can still give you away, as in any survey. Freely marks words with simple rules, so it misses some.
-- An organisation could send in answers of its own until there are enough to read, and then it would know which ones are real. Freely can't tell.
-- Whoever runs the server could read the stored answers. They have no names, dates or devices in them.
-- I tested it with Sign-Speak's avatar as the signer. No Deaf signer has tested it yet, so I don't know how well it reads real answers.
+`npm run readback` has the avatar sign 20 survey answers and lets IRIS 5 read them. I wrote down the key words of each answer first. On 27 December 2026, IRIS 5 caught all of them in 13 of the 20 ([results](results/readback-iris.5.view.md)). With another of Sign-Speak's avatars it was 11 ([results](results/readback-iris.5.view-subject-2.md)). One of the misses was "Nobody told me the meeting was moved", which came back as "There's no one for me to move." It's why you get to check the text before anything is sent.
+
+The signer in all my tests was an avatar. I don't know yet how well it reads Deaf signers, and that's the next thing I want to test.
+
+## What it can't do
+
+It only reads ASL, because IRIS 5 does. The marked words come from simple rules, so some will be missed, and what you say can always give you away.
+
+An organisation could also send in fake answers until there are enough to open the survey, and then it would know which ones are real. Freely can't detect that. And whoever runs the server could read the stored answers, though there are no names, dates or devices in them.
 
 ## Licence
 

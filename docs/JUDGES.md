@@ -1,12 +1,12 @@
 # Five minutes with Freely
 
-**Freely makes anonymous surveys that Deaf people can answer in ASL.** The organisation gets the words and never sees the video.
+Freely is for anonymous surveys that people can answer in ASL. The organisation gets the text and never sees the video.
 
 ## 1. Answer the demo survey (3 minutes)
 
 1. Open the live link from the submission form and press **Try the demo**. The survey has three questions and belongs to a fictional library.
 2. Question 1 is a choice. On question 2, press **Answer in ASL**.
-   - The page says where your video goes and asks you to agree. Then the camera turns on, and the microphone stays off. Press **Start signing**, sign an answer, and press **Done signing**. The words appear while you sign.
+   - The page says where your video goes and asks you to agree. Then the camera turns on, and the microphone stays off. Press **Start signing**, sign an answer, and press **Done signing**. The words can take up to ten seconds to appear.
    - The link from the submission form opens the camera at once. If the page asks for a passcode, it is in that form too. It keeps strangers from using up the reading credit.
    - Without a camera, press **Watch a demo answer**. Sign-Speak's avatar signs into the same live call, and IRIS 5 reads it.
 3. Check the words. You can change them, press **Sign again**, or press **Watch it in ASL** to have the avatar sign them back. Then press **Save answer**, and the camera goes off.

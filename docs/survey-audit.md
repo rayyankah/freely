@@ -4,7 +4,7 @@ Checked on 26 December 2026.
 
 **Decided before looking:** take public surveys run by Deaf-serving government bodies that describe how to answer in ASL. Count (a) how many give the ASL answer on camera to the organisation (a recorded video or a live video call), and (b) how many promise anonymity, or ask for no identifying details, on the same page.
 
-**Searches, 26 December 2026:** `commission deaf hard of hearing survey 2025 "anonymous" ASL "video" respond`, `deaf survey anonymous videophone "ASL" take the survey community input office of deaf services`, `Deaf needs assessment survey "anonymous" "ASL video" responses submit answers in ASL state commission`. Every page below was opened, except number 5, which is a search snippet because the page redirected.
+**Searches, 26 December 2026:** `commission deaf hard of hearing survey 2025 "anonymous" ASL "video" respond`, `deaf survey anonymous videophone "ASL" take the survey community input office of deaf services`, `Deaf needs assessment survey "anonymous" "ASL video" responses submit answers in ASL state commission`. I opened every page below except number 5, which redirected.
 
 | # | Survey | How to answer in ASL | Anonymity on the same page |
 |---|---|---|---|
@@ -16,12 +16,12 @@ Checked on 26 December 2026.
 
 ## Result
 
-Number 5 is left out of the count, because we could not open its page and only saw a search snippet.
+I left number 5 out of the count, because its page wouldn't open and I only saw it as a search result.
 
-- **4 of 4** surveys that describe an ASL route have staff see the person answering, in a recorded video or a video call.
-- **3 of 4** promise anonymity or ask for no identifying details on the same page (numbers 1, 3 and 4).
-- Number 4 is the clearest case: there was an online survey to fill in, and anyone who wanted to answer in ASL booked a recorded video call of up to 45 minutes with an interpreter and an official. The survey was for families, professionals and the Deaf and hard of hearing community. (Read again on 27 December 2026.)
+Staff see the person who answers in all four of the others, on a recorded video or in a video call. Numbers 1, 3 and 4 also promise anonymity on the same page, or ask people not to identify themselves.
+
+British Columbia is the clearest case. The survey was online for families, professionals and the Deaf and hard of hearing community. If you wanted to answer in ASL, you booked a recorded video call of up to 45 minutes, with an interpreter and somebody from the government. (I read the page again on 27 and 28 December 2026.)
 
 ## Limits
 
-Four surveys from three governments (two are from Illinois), found by three searches. This shows that the conflict exists and is ordinary practice. It does not show how common it is. The organisations in this list are doing their best with the tools that exist; none of this is a criticism of them.
+These are four surveys from three governments, and two of them are from Illinois. I found them with three searches. They show that this happens, but not how often.
