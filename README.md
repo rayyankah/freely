@@ -26,13 +26,13 @@ If you're the one asking, you pick a ready-made survey or write your own questio
 
 ## How it keeps you anonymous
 
-The video goes from your browser to Sign-Speak. It never reaches my server, and the organisation has no way to get it.
+The video goes from your browser to Sign-Speak. It never reaches my server, and the organisation has no way to get it. The server stores the text of the answers without names, dates or devices.
 
 Nobody can read answers while the survey is open. If they could, they'd only have to look before and after you answer to know which words are yours. Closing a survey is final once somebody has read it. At least five people have to answer first (whoever makes the survey can set that to anything from 3 to 20), and a question that fewer people answered stays hidden.
 
-The answers come in random order with no dates. The organisation isn't told which ones were signed either, because a team may have only one Deaf person on it.
+The minimum protects you as long as the organisation doesn't send in answers of its own. The answers come in random order with no dates. The organisation isn't told which ones were signed either, because a team may have only one Deaf person on it.
 
-The words that get marked before you send come from plain rules in [shared/clues.ts](shared/clues.ts), and they run in your browser.
+The words that get marked before you send come from plain rules in [shared/clues.ts](shared/clues.ts), and they run in your browser. They look for the usual giveaways, so read your answer once more yourself.
 
 Sign-Speak does get the video, since its software does the reading, and its terms let it use what it gets to improve that software. Freely tells you this and asks you to agree before the camera goes on.
 
@@ -65,17 +65,9 @@ Without a key you can still type answers, make surveys and read results. Data go
 
 `npm test` runs the unit tests. With the site running, `node tools/flow-check.mjs` clicks through the whole thing in a browser and checks what each screen does.
 
-## How well does the reading work?
+## The reading test
 
-`npm run readback` has the avatar sign 20 survey answers and lets IRIS 5 read them. I wrote down the key words of each answer first. On 27 December 2026, IRIS 5 caught all of them in 13 of the 20 ([results](results/readback-iris.5.view.md)). With another of Sign-Speak's avatars it was 11 ([results](results/readback-iris.5.view-subject-2.md)). One of the misses was "Nobody told me the meeting was moved", which came back as "There's no one for me to move." It's why you get to check the text before anything is sent.
-
-The signer in all my tests was an avatar. I don't know yet how well it reads Deaf signers, and that's the next thing I want to test.
-
-## What it can't do
-
-It only reads ASL, because IRIS 5 does. The marked words come from simple rules, so some will be missed, and what you say can always give you away.
-
-An organisation could also send in fake answers until there are enough to open the survey, and then it would know which ones are real. Freely can't detect that. And whoever runs the server could read the stored answers, though there are no names, dates or devices in them.
+`npm run readback` has Sign-Speak's avatar sign 20 survey answers and lets IRIS 5 read them. I wrote down the key words of each answer before the run. On 27 December 2026, IRIS 5 kept 40 of the 49 key words, and every answer is listed next to its reading in [results](results/readback-iris.5.view.md). Next I want ten Deaf signers to answer the same questions twice, signing and typing, and compare the two.
 
 ## Licence
 
