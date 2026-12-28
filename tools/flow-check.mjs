@@ -149,7 +149,9 @@ check('after closing, the answers can be read', [await has('3 people answered'),
 check('nobody can be added afterwards', [await send(4), (await b.js(`const r=await fetch('/api/surveys/${id}/close',{method:'POST',headers:{'content-type':'application/json','x-owner-key':JSON.parse(localStorage.getItem('freely:mine'))[0].ownerKey},body:'{"open":true}'}); return r.status`))], [400, 409]);
 await say('We will book interpreters earlier.');
 await click('Post the reply');
-await b.wait(500);
+const asked = Date.now();
+while (Date.now() - asked < 8000 && !(await b.js("return !!document.querySelector('#tell')"))) await b.wait(50);
+console.log('     the reply was posted after', Date.now() - asked, 'ms');
 check('there is a message to tell people about the reply', await b.js("return document.querySelector('#tell').value.includes(location.origin)"), true);
 await b.shot('tmp/shots/owner-open-phone.jpg');
 await b.goto(`${base}/s/${id}#q1`, "document.querySelector('main h1')");
