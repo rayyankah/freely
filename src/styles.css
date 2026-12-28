@@ -28,6 +28,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* The page doesn't move sideways when a longer screen brings the scroll bar. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -987,7 +989,7 @@ label.field {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .block {
