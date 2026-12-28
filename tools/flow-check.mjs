@@ -22,7 +22,7 @@ const Q = ['Do you get the information you need from team meetings?', 'What make
 await b.goto(base + '/', "document.querySelector('main h1')");
 await b.js('localStorage.clear(); sessionStorage.clear(); return true');
 await click('Rarely');
-await b.wait(400);
+for (let n = 0; n < 80 && !(await b.js("return !!document.querySelector('.ways')")); n++) await b.wait(100);
 check('an answer on the start page opens question 2', await h1(), Q[1]);
 await click('Type my answer');
 await click('Save answer');
