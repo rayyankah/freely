@@ -26,12 +26,14 @@ const NOT_NAMES = new Set(
 const RULES: [ClueKind, RegExp][] = [
   ['contact', /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g],
   ['contact', /(?:\+?\d[\s().-]?){7,}\d/g],
-  ['only', /\b(?:i am|i'm|as) the only [a-z]+(?: [a-z]+)?/gi],
-  ['only', /\bthe only (?:deaf|woman|man|person|one)\b(?: [a-z]+)?/gi],
+  ['only', /\b(?:i am|i'm|as) the only [a-z]+(?: (?!(?:on|in|at|of|who|here|and|from|with|for|to|that|there)\b)[a-z]+)?/gi],
+  ['only', /\bthe only (?:deaf|woman|man|person|one)\b(?: (?!(?:on|in|at|of|who|here|and|from|with|for|to|that|there)\b)[a-z]+)?/gi],
   ['deaf', /\b(?:interpreters?|interpreting|asl|sign language|deaf(?:blind)?|hard of hearing|hearing aids?|cochlear implants?|videophone|vrs|vri)\b/gi],
   ['deaf', /\b(?:when|while|if|because) i sign\b|\bi (?:can't|cannot|can not) hear\b/gi],
   ['life', /\bmy (?:wife|husband|partner|son|daughter|baby|pregnancy|surgery|diagnosis|wedding|divorce|visa)\b/gi],
   ['life', /\b(?:i am|i'm) (?:\d{2}(?: years old)?|pregnant|the (?:new )?[a-z]+(?: (?:manager|lead|assistant|teacher|director))?)\b/gi],
+  ['life', /\b(?:wheelchair|crutches|guide dog|single (?:mother|mom|mum|father|dad|parent))\b/gi],
+  ['life', /\bi (?:work|teach) (?:in|at|on) the (?!(?:morning|evening|afternoon|office|same|other|end|weekend)\b)[a-z]+/gi],
   ['life', /\b(?:since|in) (?:19|20)\d\d\b/gi],
 ];
 
@@ -48,7 +50,7 @@ export function findClues(text: string): Clue[] {
     const before = plain.slice(0, m.index).trimEnd();
     const startsSentence = before === '' || /[.!?:"]$/.test(before);
     const word = m[0].replace(/'s$/, '');
-    if (startsSentence || NOT_NAMES.has(word.toLowerCase())) continue;
+    if (startsSentence || NOT_NAMES.has(word.toLowerCase()) || NOT_NAMES.has(word.toLowerCase().replace(/s$/, ''))) continue;
     add('name', m.index, m.index + word.length);
   }
   return found.sort((a, b) => a.start - b.start);

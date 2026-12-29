@@ -101,6 +101,40 @@ describe('surveys over the API', () => {
     expect(JSON.parse(await results()).count).toBe(4);
   });
 
+  it.each(['reply', 'reopen'])('stays closed for good once it was read, even when a slow "%s" request lands afterwards', async (slow) => {
+    const store = new MemoryStore();
+    setStoreForTests(store);
+    const { survey, ownerKey } = await makeSurvey(3);
+    const owner = { 'x-owner-key': ownerKey };
+    const url = `/api/surveys/${survey.id}`;
+    const answer = (text: string) => req('POST', `${url}/responses`, { answers: [{ questionId: 'q1', text }, { questionId: 'q2', choice: 0 }] });
+    for (const t of ['a1', 'a2', 'a3']) await answer(t);
+    const set = store.set.bind(store);
+    let waiting = true;
+    // The slow request read the survey while it was open. It saves only after the answers were read.
+    store.set = async (k, v, ttl) => {
+      if (waiting && k.startsWith('survey:')) {
+        waiting = false;
+        await req('POST', `${url}/close`, {}, owner);
+        expect(await (await req('GET', `${url}/results`, undefined, owner)).text()).toContain('a3');
+      }
+      return set(k, v, ttl);
+    };
+    if (slow === 'reply') await req('POST', `${url}/reply`, { text: 'Thank you.' }, owner);
+    else await req('POST', `${url}/close`, { open: true }, owner);
+    if (waiting) {
+      waiting = false;
+      await req('POST', `${url}/close`, {}, owner);
+      await req('GET', `${url}/results`, undefined, owner);
+    }
+    expect((await (await req('GET', url)).json()).status).toBe('closed');
+    expect((await answer('late')).status).toBe(400);
+    await req('POST', `${url}/close`, {}, owner);
+    const after = await (await req('GET', `${url}/results`, undefined, owner)).json();
+    expect(after.count).toBe(3);
+    expect(JSON.stringify(after)).not.toContain('late');
+  });
+
   it('leaves out an answer that arrives at the moment of closing, and says so', async () => {
     const store = new MemoryStore();
     setStoreForTests(store);

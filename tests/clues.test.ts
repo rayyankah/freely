@@ -13,6 +13,10 @@ describe('words that could name a person', () => {
     ['Write to me at sam@example.org or +1 604 555 0100.', ['contact:sam@example.org', 'contact:+1 604 555 0100']],
     ['My wife works here too.', ['life:My wife']],
     ['I have worked here since 2014.', ['life:since 2014']],
+    ["I'm the only woman on the night shift.", ["only:I'm the only woman"]],
+    ['I use a wheelchair and the ramp is broken.', ['life:wheelchair']],
+    ["As a single mother I can't stay late.", ['life:single mother']],
+    ['I work in the archive on Tuesdays with Mrs Lee.', ['life:I work in the archive', 'name:Lee']],
   ])('%s', (text, want) => expect(words(text)).toEqual(want));
 
   it.each([
@@ -21,6 +25,7 @@ describe('words that could name a person', () => {
     'On Monday I get the slides in English. In January it was better.',
     'We meet on Zoom. HR should write it down.',
     'One person speaks at a time.',
+    'I work in the evening, and the meetings are in the morning.',
     '',
   ])('finds nothing in: %s', (text) => expect(words(text)).toEqual([]));
 

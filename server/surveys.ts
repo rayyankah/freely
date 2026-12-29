@@ -13,6 +13,8 @@ interface StoredSurvey extends PublicSurvey {
 
 const surveyKey = (id: string) => `survey:${id}`;
 const responsesKey = (id: string) => `responses:${id}`;
+/** Written once, when the answers are read for the first time: how many there were. Nothing ever removes it. */
+const readKey = (id: string) => `read:${id}`;
 
 function validId(id: string): boolean {
   return id === SAMPLE_ID || /^[a-z0-9]{6,16}$/.test(id);
@@ -26,9 +28,11 @@ export function publicView(s: StoredSurvey | PublicSurvey): PublicSurvey {
 export async function loadSurvey(store: Store, id: string): Promise<StoredSurvey> {
   if (!validId(id)) throw new HttpError(404, 'not_found', 'There is no survey at this link.');
   if (id === SAMPLE_ID) return { ...SAMPLE, ownerHash: '' };
-  const raw = await store.get(surveyKey(id));
+  const [raw, read] = await Promise.all([store.get(surveyKey(id)), store.get(readKey(id))]);
   if (!raw) throw new HttpError(404, 'not_found', 'There is no survey at this link.');
-  return JSON.parse(raw) as StoredSurvey;
+  const s = JSON.parse(raw) as StoredSurvey;
+  // A survey that was read stays closed, whatever a slower request saved over it.
+  return read ? { ...s, status: 'closed', closedCount: Number(read) } : s;
 }
 
 async function saveSurvey(store: Store, s: StoredSurvey): Promise<void> {
@@ -69,7 +73,12 @@ export async function addResponse(store: Store, id: string, raw: unknown): Promi
   }
   if (s.sample) return { stored: answers, kept: false };
   const count = await store.rpush(responsesKey(id), JSON.stringify(answers));
-  const now = await loadSurvey(store, id);
+  let now = await loadSurvey(store, id);
+  // The survey is closing at this moment: wait until it is settled which answers count.
+  for (let i = 0; i < 5 && now.status === 'closed' && now.closedCount === undefined; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    now = await loadSurvey(store, id);
+  }
   if (now.status === 'closed' && count > (now.closedCount ?? 0)) throw new HttpError(409, 'closed', "The survey closed before your answers arrived, so they won't be read.");
   return { stored: answers, kept: true, count };
 }
@@ -79,7 +88,9 @@ export async function getResults(store: Store, id: string, key: string | null): 
   if (s.sample) return { ...buildResults({ ...s, status: 'closed' }, SAMPLE_SEEDS, shuffled), madeUp: true };
   checkOwner(s, key);
   const raw = await store.lrange(responsesKey(id));
-  const responses = raw.slice(0, s.closedCount ?? raw.length).map((r) => JSON.parse(r) as Answer[]);
+  let responses = raw.slice(0, s.closedCount ?? raw.length).map((r) => JSON.parse(r) as Answer[]);
+  // From the first reading on, the same answers are shown every time and nobody can be added.
+  if (!buildResults(s, responses).locked) responses = responses.slice(0, Number(await store.setOnce(readKey(id), String(responses.length))));
   return buildResults(s, responses, shuffled);
 }
 
@@ -96,7 +107,7 @@ export async function closeSurvey(store: Store, id: string, key: string | null, 
   if (open && s.status === 'closed' && (await store.llen(responsesKey(id))) >= s.threshold) {
     throw new HttpError(409, 'already_read', 'The answers have been opened, so this survey stays closed.');
   }
-  if (!open && s.status === 'closed') return publicView(s);
+  if (open === (s.status === 'open')) return publicView(s);
   s.status = open ? 'open' : 'closed';
   s.closedCount = undefined;
   await saveSurvey(store, s);

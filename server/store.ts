@@ -7,6 +7,8 @@ export interface Store {
   readonly kind: string;
   get(key: string): Promise<string | null>;
   set(key: string, value: string, ttlSeconds?: number): Promise<void>;
+  /** Sets the key only if it has no value yet, and returns the value it has now. */
+  setOnce(key: string, value: string): Promise<string>;
   del(key: string): Promise<void>;
   incr(key: string, ttlSeconds?: number): Promise<number>;
   rpush(key: string, value: string): Promise<number>;
@@ -38,6 +40,13 @@ export class MemoryStore implements Store {
   async set(key: string, value: string, ttlSeconds?: number) {
     this.data[key] = { v: value, exp: ttlSeconds ? Date.now() + ttlSeconds * 1000 : undefined };
     this.changed();
+  }
+  async setOnce(key: string, value: string) {
+    const item = this.alive(key);
+    if (typeof item?.v === 'string') return item.v;
+    this.data[key] = { v: value };
+    this.changed();
+    return value;
   }
   async del(key: string) {
     delete this.data[key];
@@ -110,6 +119,10 @@ export class UpstashStore implements Store {
   async set(key: string, value: string, ttlSeconds?: number) {
     if (ttlSeconds) await this.run('SET', key, value, 'EX', ttlSeconds);
     else await this.run('SET', key, value);
+  }
+  async setOnce(key: string, value: string) {
+    await this.run('SET', key, value, 'NX');
+    return (await this.get(key)) ?? value;
   }
   async del(key: string) {
     await this.run('DEL', key);
