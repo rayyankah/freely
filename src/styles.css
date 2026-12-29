@@ -33,6 +33,7 @@ html {
 }
 
 body {
+  overflow-wrap: anywhere;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
