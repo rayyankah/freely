@@ -21,7 +21,7 @@ export function howPage(root: HTMLElement): void {
       'Your words',
       'words',
       ['They are stored without your name, the date or how you gave them.'],
-      ['Nobody can read them until the survey closes and enough people have answered. After that, it takes no new answers.'],
+      ["The people asking can't read them until the survey closes and enough people have answered. After that, it takes no new answers."],
       ['If too few people answered a question, its answers stay hidden.'],
       ['The people who run the Freely server can open what is stored there.'],
     ),

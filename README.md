@@ -26,9 +26,9 @@ If you're the one asking, you pick a ready-made survey or write your own questio
 
 ## How it keeps you anonymous
 
-The video goes from your browser to Sign-Speak. It never reaches my server, and the organisation has no way to get it. The server stores the text of the answers without names, dates or devices.
+The video goes from your browser to Sign-Speak. It never reaches my server, and the organisation has no way to get it. The server stores the text of the answers without names, dates or devices. I run that server, so I could open what is stored there.
 
-Nobody can read answers while the survey is open. If they could, they'd only have to look before and after you answer to know which words are yours. Closing a survey is final once somebody has read it. At least five people have to answer first (whoever makes the survey can set that to anything from 3 to 20), and a question that fewer people answered stays hidden.
+The organisation can't read answers while the survey is open. If it could, it would only have to look before and after you answer to know which words are yours. Once the answers have been read, the survey can't be opened again. At least five people have to answer first (whoever makes the survey can set that to anything from 3 to 20), and a question that fewer people answered stays hidden.
 
 The minimum protects you as long as the organisation doesn't send in answers of its own. The answers come in random order with no dates. The organisation isn't told which ones were signed either, because a team may have only one Deaf person on it.
 

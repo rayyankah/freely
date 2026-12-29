@@ -34,7 +34,7 @@ export function home(root: HTMLElement): void {
       h(
         'ul',
         { class: 'rules' },
-        h('li', null, 'Nobody can read an answer until the survey closes.'),
+        h('li', null, "The people asking can't read any answer until the survey closes."),
         h('li', null, 'Freely marks words that could give you away before you send.'),
         h('li', null, 'Answers show up in random order, without dates.'),
       ),
